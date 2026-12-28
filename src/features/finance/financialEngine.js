@@ -502,8 +502,10 @@ export function computeNetWorth(accounts = [], transactions = [], options = {}) 
   const heldForFriendsMinor = toMinorUnits(friendSummary.totalHeld);
   const myLiquidSavingsMinor = liquidAssetsMinor - heldForFriendsMinor;
 
-  const totalAssetsMinor = liquidAssetsMinor + receivablesMinor;
-  const totalLiabilitiesMinor = creditCardLiabilitiesMinor + loanLiabilitiesMinor + heldForFriendsMinor;
+  // Ring-fence friends' savings: exclude from BOTH your assets and liabilities
+  // so it never inflates liabilities while Net Worth still reflects only your money.
+  const totalAssetsMinor = myLiquidSavingsMinor + receivablesMinor;
+  const totalLiabilitiesMinor = creditCardLiabilitiesMinor + loanLiabilitiesMinor;
   const netWorthMinor = totalAssetsMinor - totalLiabilitiesMinor;
   const openingNetWorthMinor = activeOpeningAssetsMinor - activeOpeningLiabilitiesMinor;
 

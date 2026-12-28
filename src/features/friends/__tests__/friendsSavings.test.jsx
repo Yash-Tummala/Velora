@@ -28,7 +28,8 @@ describe("Friends' custodial savings", () => {
     expect(nw.liquidAssets).toBe(50000);
     expect(nw.heldForFriends).toBe(10000);
     expect(nw.myLiquidSavings).toBe(40000);
-    expect(nw.totalLiabilities).toBe(10000);
+    expect(nw.totalAssets).toBe(40000);
+    expect(nw.totalLiabilities).toBe(0);
     expect(nw.netWorth).toBe(40000);
     expect(nw.heldByAccount.get("sbi")).toBe(10000);
   });

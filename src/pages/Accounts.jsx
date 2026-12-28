@@ -132,7 +132,7 @@ export default function Accounts() {
         </div>
         <div>
           <span>{heldForFriends > 0 ? "Held for friends" : "Net account balance"}</span>
-          <strong className={heldForFriends > 0 ? "amount-expense" : portfolioTotals.activeNetBalance < 0 ? "amount-expense" : ""}>
+          <strong className={heldForFriends > 0 ? "amount-transfer" : portfolioTotals.activeNetBalance < 0 ? "amount-expense" : ""}>
             {formatCurrency(heldForFriends > 0 ? heldForFriends : portfolioTotals.activeNetBalance)}
           </strong>
         </div>

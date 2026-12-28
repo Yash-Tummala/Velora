@@ -145,7 +145,7 @@ export default function FriendsSavings() {
         </div>
         <div>
           <span>Held for friends</span>
-          <strong className={heldForFriends > 0 ? "amount-expense" : ""}>
+          <strong className={heldForFriends > 0 ? "amount-transfer" : ""}>
             {formatCurrency(heldForFriends)}
           </strong>
         </div>
