@@ -273,9 +273,20 @@ export default function Dashboard() {
 
           <div className="mp-hero-mid">
             <div className="mp-hero-main">
-              <div className={`mp-dots ${myMoney < 0 ? "negative" : ""}`}>
-                {formatCurrency(myMoney)}
-              </div>
+              {(() => {
+                const formattedMyMoney = formatCurrency(myMoney);
+                const lenClass =
+                  formattedMyMoney.length >= 14
+                    ? "is-xlong"
+                    : formattedMyMoney.length >= 11
+                      ? "is-long"
+                      : "";
+                return (
+                  <div className={`mp-dots ${lenClass} ${myMoney < 0 ? "negative" : ""}`}>
+                    {formattedMyMoney}
+                  </div>
+                );
+              })()}
               <p className="mp-card-note" style={{ marginTop: 8 }}>
                 {state.accounts.length === 0
                   ? "Add a bank account, cash wallet, or card to begin."
