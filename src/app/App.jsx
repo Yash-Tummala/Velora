@@ -1,0 +1,62 @@
+import { Navigate, Route, Routes } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import AppLayout from "../components/layout/AppLayout";
+import AuthPage from "../pages/AuthPage";
+import Dashboard from "../pages/Dashboard";
+import Accounts from "../pages/Accounts";
+import Transactions from "../pages/Transactions";
+import Categories from "../pages/Categories";
+import Budgets from "../pages/Budgets";
+import Goals from "../pages/Goals";
+import FriendsSavings from "../pages/FriendsSavings";
+import Lending from "../pages/Lending";
+import Borrowing from "../pages/Borrowing";
+import Splits from "../pages/Splits";
+import Calendar from "../pages/Calendar";
+import Reports from "../pages/Reports";
+import Settings from "../pages/Settings";
+
+export default function App() {
+  const { authLoading, canAccessApp } = useAuth();
+
+  if (authLoading) {
+    return (
+      <div className="auth-shell">
+        <div className="ambient-sky" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </div>
+        <div className="auth-loading-card">
+          <div className="brand-mark" aria-hidden="true">V</div>
+          <p>Checking your Velora session…</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!canAccessApp) {
+    return <AuthPage />;
+  }
+
+  return (
+    <Routes>
+      <Route element={<AppLayout />}>
+        <Route index element={<Dashboard />} />
+        <Route path="accounts" element={<Accounts />} />
+        <Route path="transactions" element={<Transactions />} />
+        <Route path="categories" element={<Categories />} />
+        <Route path="budgets" element={<Budgets />} />
+        <Route path="goals" element={<Goals />} />
+        <Route path="friends-savings" element={<FriendsSavings />} />
+        <Route path="lending" element={<Lending />} />
+        <Route path="borrowing" element={<Borrowing />} />
+        <Route path="splits" element={<Splits />} />
+        <Route path="calendar" element={<Calendar />} />
+        <Route path="reports" element={<Reports />} />
+        <Route path="settings" element={<Settings />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
+  );
+}

@@ -1,0 +1,264 @@
+.app-shell {
+  min-height: 100vh;
+  position: relative;
+}
+
+/* Slow-moving ambient sky backdrop inspired by Money Planner */
+.ambient-sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+.ambient-sky i {
+  position: absolute;
+  width: 60vmax;
+  height: 60vmax;
+  border-radius: 50%;
+  opacity: var(--orb-opacity);
+  will-change: transform;
+}
+.ambient-sky i:nth-child(1) {
+  background: radial-gradient(closest-side, var(--orb-1), transparent);
+  top: -22vmax;
+  left: -18vmax;
+  animation: mp-roam-a 26s ease-in-out infinite alternate;
+}
+.ambient-sky i:nth-child(2) {
+  background: radial-gradient(closest-side, var(--orb-2), transparent);
+  top: -10vmax;
+  left: 34vmax;
+  animation: mp-roam-b 32s ease-in-out infinite alternate;
+}
+.ambient-sky i:nth-child(3) {
+  background: radial-gradient(closest-side, var(--orb-3), transparent);
+  bottom: -26vmax;
+  right: -16vmax;
+  animation: mp-roam-c 29s ease-in-out infinite alternate;
+}
+
+/* Floating frosted glass sidebar rail */
+.sidebar {
+  width: 244px;
+  position: fixed;
+  top: 16px;
+  bottom: 16px;
+  left: 16px;
+  padding: 20px 14px 14px;
+  background: var(--rail-bg);
+  backdrop-filter: blur(24px) saturate(1.45);
+  -webkit-backdrop-filter: blur(24px) saturate(1.45);
+  border-radius: 30px;
+  box-shadow: var(--glass-inset), var(--shadow);
+  display: flex;
+  flex-direction: column;
+  z-index: 30;
+  transition: width 0.24s cubic-bezier(0.2, 0.9, 0.3, 1), transform 0.24s ease;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+}
+.sidebar::-webkit-scrollbar { display: none; }
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 4px 20px;
+  position: relative;
+}
+.brand-mark {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 21px;
+  font-weight: 800;
+  background: linear-gradient(140deg, #5e34e2, #2f55d8 60%, #12a594);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 20px -8px rgba(47, 85, 216, 0.65);
+}
+.brand-text { min-width: 0; flex: 1; }
+.brand strong { display: block; font-size: 19px; letter-spacing: -0.7px; }
+.brand span {
+  display: block;
+  color: var(--subtle);
+  font-size: 8px;
+  letter-spacing: 1.5px;
+  margin-top: 1px;
+  white-space: nowrap;
+}
+.desktop-brand-collapse {
+  flex-shrink: 0;
+}
+.sidebar-label {
+  color: var(--subtle);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  padding: 0 12px 9px;
+  white-space: nowrap;
+}
+.side-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px;
+  color: var(--muted);
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 560;
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s, transform 0.16s;
+  white-space: nowrap;
+}
+.nav-link svg { flex-shrink: 0; }
+.nav-link:hover {
+  background: var(--track);
+  color: var(--text);
+}
+.nav-link.active {
+  color: var(--text);
+  background: var(--surface-2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 22px -14px rgba(23, 19, 58, 0.45);
+  font-weight: 650;
+}
+:root[data-theme="light"] .nav-link.active {
+  background: rgba(255, 255, 255, 0.82);
+  color: #17133a;
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+}
+.privacy-note {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: var(--track);
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.privacy-note svg { flex-shrink: 0; }
+.version-label {
+  display: block;
+  color: var(--subtle);
+  font-size: 9px;
+  letter-spacing: 1px;
+  padding: 2px 10px 0;
+  white-space: nowrap;
+}
+
+/* Desktop collapsed icon-only floating rail */
+.sidebar.is-collapsed {
+  width: 76px;
+  padding: 20px 11px 14px;
+}
+.sidebar.is-collapsed .brand {
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 0 18px;
+}
+.sidebar.is-collapsed .brand-text,
+.sidebar.is-collapsed .sidebar-label,
+.sidebar.is-collapsed .nav-label,
+.sidebar.is-collapsed .version-label {
+  display: none;
+}
+.sidebar.is-collapsed .nav-link,
+.sidebar.is-collapsed .privacy-note {
+  justify-content: center;
+  padding: 10px 0;
+  gap: 0;
+}
+
+.main-column {
+  margin-left: 274px;
+  min-height: 100vh;
+  transition: margin-left 0.24s cubic-bezier(0.2, 0.9, 0.3, 1);
+  display: flex;
+  flex-direction: column;
+}
+.app-shell.sidebar-collapsed .main-column {
+  margin-left: 106px;
+}
+
+.topbar {
+  height: 64px;
+  padding: 10px 26px 0 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: transparent;
+  position: sticky;
+  top: 0;
+  z-index: 15;
+}
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.breadcrumb {
+  color: var(--muted);
+  font-size: 12px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: inset 0 0 0 1px var(--glass-edge);
+}
+.breadcrumb span { margin: 0 8px; color: var(--subtle); }
+.breadcrumb strong { color: var(--text); font-weight: 650; }
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.local-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: inset 0 0 0 1px var(--glass-edge);
+}
+.page-content {
+  padding: 16px 26px 32px 18px;
+  flex: 1;
+}
+
+.mobile-brand,
+.mobile-nav-trigger,
+.mobile-drawer-close,
+.mobile-drawer-toggle,
+.sidebar-backdrop {
+  display: none;
+}
+
+@keyframes mp-roam-a { to { transform: translate(22%, 16%) scale(1.15); } }
+@keyframes mp-roam-b { to { transform: translate(-26%, 24%) scale(0.9); } }
+@keyframes mp-roam-c { to { transform: translate(-30%, 14%) scale(1.2); } }
