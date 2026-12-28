@@ -3,6 +3,7 @@ import {
   CheckCircle2,
   Cloud,
   CloudOff,
+  Crown,
   Database,
   Download,
   HardDrive,
@@ -17,8 +18,10 @@ import {
   Wifi,
   WifiOff
 } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useApp } from "../context/AppContext";
 import { useAuth } from "../context/AuthContext";
+import { useSubscription } from "../context/SubscriptionContext";
 import RestorePreviewModal from "../components/settings/RestorePreviewModal";
 import ConfirmDialog from "../components/ui/ConfirmDialog";
 import { clearAllStores, importBackupAtomic } from "../database/db";
@@ -57,6 +60,7 @@ export default function Settings() {
     signOut,
     leaveLocalMode
   } = useAuth();
+  const { isPro, isOwnerBypass } = useSubscription();
 
   const [prefs, setPrefs] = useState(() => getSettings());
   const [storageInfo, setStorageInfo] = useState(null);
@@ -284,17 +288,35 @@ export default function Settings() {
             </strong>
           </div>
           <div className="settings-meta-row">
+            <span>Plan</span>
+            <strong className={isPro ? "inline-status amount-income" : "inline-status"}>
+              {isOwnerBypass ? (
+                <>
+                  <Crown size={14} /> Velora Pro (Owner)
+                </>
+              ) : isPro ? (
+                <>
+                  <Crown size={14} /> Velora Pro (₹99/mo)
+                </>
+              ) : (
+                "Free (Local Mode)"
+              )}
+            </strong>
+          </div>
+          <div className="settings-meta-row">
             <span>Cloud sync state</span>
             <strong>
-              {syncStatus === "syncing"
-                ? "Syncing…"
-                : syncStatus === "synced" && lastSyncedAt
-                  ? `Synced · ${new Date(lastSyncedAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}`
-                  : syncStatus === "error"
-                    ? "Sync error"
-                    : syncStatus === "offline"
-                      ? "Offline"
-                      : "Local only"}
+              {!isPro
+                ? "Pro plan required"
+                : syncStatus === "syncing"
+                  ? "Syncing…"
+                  : syncStatus === "synced" && lastSyncedAt
+                    ? `Synced · ${new Date(lastSyncedAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}`
+                    : syncStatus === "error"
+                      ? "Sync error"
+                      : syncStatus === "offline"
+                        ? "Offline"
+                        : "Ready"}
             </strong>
           </div>
         </div>
@@ -302,44 +324,56 @@ export default function Settings() {
         {syncError && <div className="alert error">{syncError}</div>}
 
         {isAuthenticated ? (
-          <div className="inline-actions">
-            <button
-              type="button"
-              className="primary-button sm"
-              disabled={syncStatus === "syncing"}
-              onClick={async () => {
-                const res = await syncNow();
-                if (res.ok) setFeedback("Cloud sync completed.");
-                else setError(res.error || "Sync failed.");
-              }}
-            >
-              <RefreshCw size={14} /> Sync now
-            </button>
-            <button
-              type="button"
-              className="secondary-button sm"
-              disabled={syncStatus === "syncing"}
-              onClick={async () => {
-                const res = await pushToCloud();
-                if (res.ok) setFeedback(`Uploaded ${res.pushedCount} records to Supabase.`);
-                else setError(res.error || "Push failed.");
-              }}
-            >
-              <Upload size={14} /> Push local → cloud
-            </button>
-            <button
-              type="button"
-              className="secondary-button sm"
-              disabled={syncStatus === "syncing"}
-              onClick={async () => {
-                const res = await pullFromCloud();
-                if (res.ok) setFeedback(`Loaded ${res.totalRecords} records from Supabase.`);
-                else setError(res.error || "Pull failed.");
-              }}
-            >
-              <Download size={14} /> Pull cloud → local
-            </button>
-          </div>
+          isPro ? (
+            <div className="inline-actions">
+              <button
+                type="button"
+                className="primary-button sm"
+                disabled={syncStatus === "syncing"}
+                onClick={async () => {
+                  const res = await syncNow();
+                  if (res.ok) setFeedback("Cloud sync completed.");
+                  else setError(res.error || "Sync failed.");
+                }}
+              >
+                <RefreshCw size={14} /> Sync now
+              </button>
+              <button
+                type="button"
+                className="secondary-button sm"
+                disabled={syncStatus === "syncing"}
+                onClick={async () => {
+                  const res = await pushToCloud();
+                  if (res.ok) setFeedback(`Uploaded ${res.pushedCount} records to Supabase.`);
+                  else setError(res.error || "Push failed.");
+                }}
+              >
+                <Upload size={14} /> Push local → cloud
+              </button>
+              <button
+                type="button"
+                className="secondary-button sm"
+                disabled={syncStatus === "syncing"}
+                onClick={async () => {
+                  const res = await pullFromCloud();
+                  if (res.ok) setFeedback(`Loaded ${res.totalRecords} records from Supabase.`);
+                  else setError(res.error || "Pull failed.");
+                }}
+              >
+                <Download size={14} /> Pull cloud → local
+              </button>
+              <Link to="/billing" className="secondary-button sm">
+                <Crown size={14} /> Manage plan
+              </Link>
+            </div>
+          ) : (
+            <div className="inline-actions">
+              <Link to="/billing" className="primary-button sm">
+                <Crown size={14} /> Upgrade to Pro — ₹99/mo
+              </Link>
+              <span className="field-note">All local features stay free forever. Upgrade anytime to unlock Supabase Cloud Sync.</span>
+            </div>
+          )
         ) : (
           <p className="field-note">
             To enable Email/Password login, <strong>Continue with Google</strong>, and cloud backup,

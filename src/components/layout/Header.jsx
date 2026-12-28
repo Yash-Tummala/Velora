@@ -1,6 +1,7 @@
 import {
   Cloud,
   CloudOff,
+  Crown,
   LogOut,
   Menu,
   Moon,
@@ -11,7 +12,9 @@ import {
   X
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { useSubscription } from "../../context/SubscriptionContext";
 import { getSettings, saveSettings } from "../../services/storageService";
 
 export default function Header({
@@ -29,6 +32,7 @@ export default function Header({
     signOut,
     leaveLocalMode
   } = useAuth();
+  const { isPro } = useSubscription();
 
   const [theme, setTheme] = useState(() => getSettings().theme);
   const [online, setOnline] = useState(() => (typeof navigator !== "undefined" ? navigator.onLine : true));
@@ -90,10 +94,10 @@ export default function Header({
           className={`local-status ${online ? "" : "offline"}`}
           title={online ? "All financial records stay in this browser" : "Working offline using cached app shell and IndexedDB"}
         >
-          <i /> {online ? (isAuthenticated ? "Cloud + local active" : "Local storage active") : "Offline · local data ready"}
+          <i /> {online ? (isAuthenticated && isPro ? "Cloud + local active" : "Local storage active") : "Offline · local data ready"}
         </span>
 
-        {isAuthenticated && (
+        {isAuthenticated && isPro && (
           <button
             type="button"
             className={`icon-button sync-btn ${syncStatus === "syncing" ? "is-syncing" : syncStatus === "error" ? "has-error" : ""}`}
@@ -117,6 +121,13 @@ export default function Header({
               <Cloud size={16} />
             )}
           </button>
+        )}
+
+        {isAuthenticated && !isPro && (
+          <Link to="/billing" className="auth-header-btn upgrade-pill" title="Upgrade to Velora Pro for Cloud Sync">
+            <Crown size={14} />
+            <span>Upgrade</span>
+          </Link>
         )}
 
         {userLabel && (

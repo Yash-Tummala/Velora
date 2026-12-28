@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import { useApp } from "../../context/AppContext";
 import { useAuth } from "../../context/AuthContext";
+import { useSubscription } from "../../context/SubscriptionContext";
 import { importBackupAtomic } from "../../database/db";
 import {
   extractStoreSnapshot,
@@ -14,8 +15,8 @@ function computeSnapshotDigest(snapshot) {
 }
 
 /**
- * Headless component mounted inside both AuthProvider and AppProvider.
- * Synchronizes local IndexedDB stores with Supabase when signed in and online.
+ * Headless component mounted inside AuthProvider, SubscriptionProvider, and AppProvider.
+ * Synchronizes local IndexedDB stores with Supabase when signed in, Pro, and online.
  */
 export default function CloudSyncBridge() {
   const { state, dbReady, refreshAll } = useApp();
@@ -27,6 +28,7 @@ export default function CloudSyncBridge() {
     setLastSyncedAt,
     registerSyncHandlers
   } = useAuth();
+  const { isPro } = useSubscription();
 
   const stateRef = useRef(state);
   const initialSyncUserRef = useRef(null);
@@ -39,6 +41,9 @@ export default function CloudSyncBridge() {
   const pushToCloud = useCallback(async () => {
     if (!user || !isSupabaseConfigured) {
       return { ok: false, error: "Sign in with Supabase to push data to the cloud." };
+    }
+    if (!isPro) {
+      return { ok: false, error: "Upgrade to Velora Pro (₹99/mo) to unlock Cloud Sync." };
     }
     if (typeof navigator !== "undefined" && !navigator.onLine) {
       setSyncStatus("offline");
@@ -66,11 +71,14 @@ export default function CloudSyncBridge() {
     setLastSyncedAt(new Date().toISOString());
     setSyncStatus("synced");
     return result;
-  }, [user, isSupabaseConfigured, setSyncStatus, setSyncError, setLastSyncedAt]);
+  }, [user, isSupabaseConfigured, isPro, setSyncStatus, setSyncError, setLastSyncedAt]);
 
   const pullFromCloud = useCallback(async () => {
     if (!user || !isSupabaseConfigured) {
       return { ok: false, error: "Sign in with Supabase to pull data from the cloud." };
+    }
+    if (!isPro) {
+      return { ok: false, error: "Upgrade to Velora Pro (₹99/mo) to unlock Cloud Sync." };
     }
     if (typeof navigator !== "undefined" && !navigator.onLine) {
       setSyncStatus("offline");
@@ -100,11 +108,14 @@ export default function CloudSyncBridge() {
     setLastSyncedAt(new Date().toISOString());
     setSyncStatus("synced");
     return { ok: true, totalRecords: result.totalRecords };
-  }, [user, isSupabaseConfigured, refreshAll, setSyncStatus, setSyncError, setLastSyncedAt]);
+  }, [user, isSupabaseConfigured, isPro, refreshAll, setSyncStatus, setSyncError, setLastSyncedAt]);
 
   const syncNow = useCallback(async () => {
     if (!user || !isSupabaseConfigured) {
       return { ok: false, error: "Sign in with Supabase to sync your ledger." };
+    }
+    if (!isPro) {
+      return { ok: false, error: "Upgrade to Velora Pro (₹99/mo) to unlock Cloud Sync." };
     }
     if (typeof navigator !== "undefined" && !navigator.onLine) {
       setSyncStatus("offline");
@@ -177,26 +188,26 @@ export default function CloudSyncBridge() {
     setLastSyncedAt(new Date().toISOString());
     setSyncStatus("synced");
     return { ok: true, totalRecords: merged.totalRecords, direction: "merged" };
-  }, [user, isSupabaseConfigured, refreshAll, setSyncStatus, setSyncError, setLastSyncedAt]);
+  }, [user, isSupabaseConfigured, isPro, refreshAll, setSyncStatus, setSyncError, setLastSyncedAt]);
 
   useEffect(() => {
     registerSyncHandlers({ syncNow, pushToCloud, pullFromCloud });
   }, [registerSyncHandlers, syncNow, pushToCloud, pullFromCloud]);
 
-  // Run initial smart merge sync once per signed-in session after IndexedDB is ready
+  // Run initial smart merge sync once per signed-in Pro session after IndexedDB is ready
   useEffect(() => {
-    if (!dbReady || !user || !isSupabaseConfigured) {
+    if (!dbReady || !user || !isSupabaseConfigured || !isPro) {
       if (!user) initialSyncUserRef.current = null;
       return;
     }
     if (initialSyncUserRef.current === user.id) return;
     initialSyncUserRef.current = user.id;
     syncNow();
-  }, [dbReady, user, isSupabaseConfigured, syncNow]);
+  }, [dbReady, user, isSupabaseConfigured, isPro, syncNow]);
 
-  // Debounced auto-push on subsequent local mutations
+  // Debounced auto-push on subsequent local mutations (Pro only)
   useEffect(() => {
-    if (!dbReady || !user || !isSupabaseConfigured) return undefined;
+    if (!dbReady || !user || !isSupabaseConfigured || !isPro) return undefined;
     if (initialSyncUserRef.current !== user.id) return undefined;
     if (busyRef.current) return undefined;
 

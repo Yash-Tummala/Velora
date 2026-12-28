@@ -7,6 +7,7 @@ import {
   ChevronLeft,
   ChevronRight,
   CreditCard,
+  Crown,
   LayoutDashboard,
   PanelLeftClose,
   PanelLeftOpen,
@@ -34,6 +35,7 @@ const links = [
   { to: "/splits", label: "Split expenses", icon: Users },
   { to: "/calendar", label: "Calendar", icon: CalendarDays },
   { to: "/reports", label: "Reports", icon: BarChart3 },
+  { to: "/billing", label: "Billing & Pro", icon: Crown },
   { to: "/settings", label: "Settings", icon: Settings }
 ];
 

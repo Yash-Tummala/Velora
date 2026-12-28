@@ -2,6 +2,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
+import { SubscriptionProvider } from "./context/SubscriptionContext";
 import { AppProvider } from "./context/AppContext";
 import CloudSyncBridge from "./components/auth/CloudSyncBridge";
 import App from "./app/App";
@@ -14,10 +15,12 @@ ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <BrowserRouter>
       <AuthProvider>
-        <AppProvider>
-          <CloudSyncBridge />
-          <App />
-        </AppProvider>
+        <SubscriptionProvider>
+          <AppProvider>
+            <CloudSyncBridge />
+            <App />
+          </AppProvider>
+        </SubscriptionProvider>
       </AuthProvider>
     </BrowserRouter>
   </React.StrictMode>
