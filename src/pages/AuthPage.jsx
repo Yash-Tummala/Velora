@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import {
   AlertCircle,
   CheckCircle2,
@@ -288,6 +289,12 @@ export default function AuthPage() {
             Offline-first IndexedDB storage — no account required on this device.
           </small>
         </div>
+
+        <nav className="auth-legal-links" aria-label="Legal">
+          <Link to="/privacy">Privacy Policy</Link>
+          <span aria-hidden="true">·</span>
+          <Link to="/terms">Terms of Service</Link>
+        </nav>
       </div>
     </div>
   );

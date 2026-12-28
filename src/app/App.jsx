@@ -1,7 +1,9 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import AppLayout from "../components/layout/AppLayout";
 import AuthPage from "../pages/AuthPage";
+import PrivacyPolicy from "../pages/PrivacyPolicy";
+import TermsOfService from "../pages/TermsOfService";
 import Dashboard from "../pages/Dashboard";
 import Accounts from "../pages/Accounts";
 import Transactions from "../pages/Transactions";
@@ -18,6 +20,11 @@ import Settings from "../pages/Settings";
 
 export default function App() {
   const { authLoading, canAccessApp } = useAuth();
+  const { pathname } = useLocation();
+
+  // Always expose Privacy Policy and Terms of Service publicly (required for Google OAuth verification)
+  if (pathname === "/privacy") return <PrivacyPolicy />;
+  if (pathname === "/terms") return <TermsOfService />;
 
   if (authLoading) {
     return (
@@ -41,6 +48,8 @@ export default function App() {
 
   return (
     <Routes>
+      <Route path="/privacy" element={<PrivacyPolicy />} />
+      <Route path="/terms" element={<TermsOfService />} />
       <Route element={<AppLayout />}>
         <Route index element={<Dashboard />} />
         <Route path="accounts" element={<Accounts />} />
