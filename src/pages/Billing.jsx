@@ -23,6 +23,7 @@ const FREE_FEATURES = [
 
 const PRO_FEATURES = [
   "Everything in Free — zero limits on local features",
+  "Ad-free experience across all pages",
   "Automatic Supabase Cloud Sync across phone & laptop",
   "Row Level Security (RLS) private per-user database isolation",
   "Manual Push, Pull, and smart conflict-merge sync anytime",

@@ -82,13 +82,33 @@ export default function PrivacyPolicy() {
           <h2>4. How We Use Your Data</h2>
           <p>
             Your data is used strictly to calculate balances, budgets, goals, reports, and to sync
-            your ledger when signed in. We do <strong>not</strong> sell, rent, advertise against,
-            or share your personal or financial data with third-party data brokers or advertisers.
+            your ledger when signed in. We do <strong>not</strong> sell, rent, or share your
+            personal financial records with third-party data brokers.
           </p>
         </section>
 
         <section>
-          <h2>5. Your Control &amp; Data Deletion</h2>
+          <h2>5. Advertising (Google AdSense)</h2>
+          <p>
+            The free tier of Velora may display advertisements served by{" "}
+            <strong>Google AdSense</strong>. Google and its partners may use cookies to serve ads
+            based on prior visits to this or other websites. Velora <strong>never</strong> shares
+            your financial ledger, balances, or transaction entries with advertisers. Users can opt
+            out of personalized advertising via{" "}
+            <a
+              className="text-link inline-link"
+              href="https://adssettings.google.com/"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Google Ad Settings
+            </a>{" "}
+            or upgrade to <strong>Velora Pro</strong> for a completely ad-free experience.
+          </p>
+        </section>
+
+        <section>
+          <h2>6. Your Control &amp; Data Deletion</h2>
           <ul>
             <li>Export a complete JSON backup or CSV report anytime from <strong>Settings</strong>.</li>
             <li>Delete individual records or clear all local data from <strong>Settings</strong>.</li>
@@ -97,7 +117,7 @@ export default function PrivacyPolicy() {
         </section>
 
         <section>
-          <h2>6. Changes to This Policy</h2>
+          <h2>7. Changes to This Policy</h2>
           <p>
             We may update this Privacy Policy as Velora evolves. Continued use of the application
             after updates means you accept the revised policy.
@@ -105,7 +125,7 @@ export default function PrivacyPolicy() {
         </section>
 
         <section>
-          <h2>7. Contact</h2>
+          <h2>8. Contact</h2>
           <p>
             For privacy questions or data deletion requests, contact the project maintainer via{" "}
             <a

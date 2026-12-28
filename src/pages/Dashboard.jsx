@@ -18,6 +18,7 @@ import CategorySpendingChart from "../components/charts/CategorySpendingChart";
 import IncomeExpenseChart from "../components/charts/IncomeExpenseChart";
 import CashFlowChart from "../components/charts/CashFlowChart";
 import NetWorthTrendChart from "../components/charts/NetWorthTrendChart";
+import AdBanner from "../components/ads/AdBanner";
 import {
   computeCategoryBreakdown,
   computeMonthlySeries,
@@ -740,6 +741,8 @@ export default function Dashboard() {
           })()}
         </Link>
       </section>
+
+      <AdBanner />
 
       <div className="footnote">
         <span className="status-dot" /> Your data is stored locally on this device. No bank connection is active.
