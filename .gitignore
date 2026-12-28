@@ -5,5 +5,4 @@ dist
 .env.example
 SUPABASE_SETUP.md
 supabase/
-api/razorpay/
 *.local
