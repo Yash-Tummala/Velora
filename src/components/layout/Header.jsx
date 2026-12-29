@@ -6,8 +6,6 @@ import {
   LogOut,
   Menu,
   Moon,
-  PanelLeftClose,
-  PanelLeftOpen,
   Radio,
   RefreshCw,
   Search,
@@ -130,16 +128,6 @@ export default function Header({
           aria-expanded={mobileNavOpen}
         >
           {mobileNavOpen ? <X size={18} /> : <Menu size={18} />}
-        </button>
-        <button
-          type="button"
-          className="icon-button desktop-nav-trigger"
-          onClick={onToggleSidebar}
-          aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar to icons"}
-          aria-expanded={!sidebarCollapsed}
-          title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-        >
-          {sidebarCollapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
         </button>
         <Link to="/" className="mobile-brand brand-home-link" aria-label="Go to Overview" title="Go to Overview">
           <div className="brand-mark small">V</div>

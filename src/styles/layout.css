@@ -732,13 +732,16 @@
 }
 
 .brand-home-link {
-  display: flex;
-  align-items: center;
-  gap: inherit;
   color: inherit;
   text-decoration: none;
   min-width: 0;
   cursor: pointer;
+}
+
+.brand > .brand-home-link {
+  display: flex;
+  align-items: center;
+  gap: inherit;
 }
 
 .brand-home-link:focus-visible {
