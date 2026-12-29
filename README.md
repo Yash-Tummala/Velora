@@ -1,11 +1,10 @@
-# Velora Local (v1.0.0)
+# Velora (v2.0.0)
 
-A private, single-user, offline-first personal finance management application built with **React**, **Vite**, **IndexedDB**, **Recharts**, **Zod**, **date-fns**, and **vite-plugin-pwa**.
+A private, offline-first personal finance management application built with **React**, **Vite**, **IndexedDB**, **Recharts**, **Zod**, **date-fns**, **vite-plugin-pwa**, and optional **Supabase Auth + Realtime Delta Cloud Sync**.
 
-- **No backend server**
-- **No cloud database or login**
-- **No external financial APIs**
-- **Empty initial database** (no fake balances or auto-inserted demo accounts)
+- **Offline-first IndexedDB primary ledger** (works without login in Local Mode)
+- **Optional Supabase Cloud Sync** with soft-delete tombstones, Realtime updates & Pro billing
+- **Zero fake data** (empty initial database)
 
 ---
 
@@ -17,7 +16,7 @@ A private, single-user, offline-first personal finance management application bu
 ```bash
 npm install        # install dependencies
 npm run dev        # start local Vite dev server
-npm test           # run Vitest unit & component tests (54 tests)
+npm test           # run Vitest unit & component tests (75 tests)
 npm run build      # production build + PWA service worker generation
 npm run preview    # preview production build locally
 ```

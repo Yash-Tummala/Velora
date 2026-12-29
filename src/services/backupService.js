@@ -1,7 +1,7 @@
 import { DB_NAME, DB_VERSION, STORES } from "../database/schema.js";
 
 export const BACKUP_FORMAT = "velora-local-backup";
-export const APP_VERSION = "1.0.0";
+export const APP_VERSION = "2.0.0";
 
 export const BACKUP_STORE_KEYS = [
   STORES.accounts,
