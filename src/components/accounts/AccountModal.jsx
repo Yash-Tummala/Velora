@@ -4,14 +4,14 @@ import { ACCOUNT_TYPES, CATEGORY_COLORS } from "../../constants/categories";
 import { SUGGESTED_ACCOUNTS } from "../../constants/transactions";
 import { getTodayISO } from "../../utils/format";
 
-export default function AccountModal({ account, onSave, onClose }) {
+export default function AccountModal({ account, defaultType = "savings", onSave, onClose }) {
   const isEditing = Boolean(account);
   const [form, setForm] = useState(() =>
     account
       ? {
           name: account.name || "",
           institution: account.institution || "",
-          type: account.type || "savings",
+          type: account.type || defaultType,
           openingBalance: String(account.openingBalance ?? 0),
           openingDate: account.openingDate || getTodayISO(),
           creditLimit: account.creditLimit ? String(account.creditLimit) : "",
@@ -21,7 +21,7 @@ export default function AccountModal({ account, onSave, onClose }) {
       : {
           name: "",
           institution: "",
-          type: "savings",
+          type: defaultType,
           openingBalance: "",
           openingDate: getTodayISO(),
           creditLimit: "",
@@ -82,12 +82,20 @@ export default function AccountModal({ account, onSave, onClose }) {
 
   return (
     <Modal
-      eyebrow={isEditing ? "EDIT FINANCIAL ACCOUNT" : "NEW FINANCIAL ACCOUNT"}
-      title={isEditing ? "Edit account" : "Add account"}
+      eyebrow={
+        isEditing
+          ? isCreditCard ? "EDIT CREDIT CARD" : "EDIT FINANCIAL ACCOUNT"
+          : isCreditCard ? "NEW CREDIT CARD" : "NEW FINANCIAL ACCOUNT"
+      }
+      title={
+        isEditing
+          ? isCreditCard ? "Edit credit card" : "Edit account"
+          : isCreditCard ? "Add credit card" : "Add account"
+      }
       onClose={onClose}
     >
       <form className="modal-form" onSubmit={handleSubmit}>
-        {!isEditing && (
+        {!isEditing && !isCreditCard && (
           <div className="suggestion-strip">
             <span className="suggestion-label">Quick fill (optional):</span>
             <div className="suggestion-chips">

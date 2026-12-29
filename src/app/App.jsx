@@ -6,6 +6,7 @@ import PrivacyPolicy from "../pages/PrivacyPolicy";
 import TermsOfService from "../pages/TermsOfService";
 import Dashboard from "../pages/Dashboard";
 import Accounts from "../pages/Accounts";
+import CreditCards from "../pages/CreditCards";
 import Transactions from "../pages/Transactions";
 import Categories from "../pages/Categories";
 import Budgets from "../pages/Budgets";
@@ -54,6 +55,7 @@ export default function App() {
       <Route element={<AppLayout />}>
         <Route index element={<Dashboard />} />
         <Route path="accounts" element={<Accounts />} />
+        <Route path="credit-cards" element={<CreditCards />} />
         <Route path="transactions" element={<Transactions />} />
         <Route path="categories" element={<Categories />} />
         <Route path="budgets" element={<Budgets />} />
