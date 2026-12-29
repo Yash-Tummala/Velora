@@ -13,6 +13,7 @@ import {
   startOfMonth
 } from "date-fns";
 import { fromMinorUnits, toMinorUnits } from "../finance/money.js";
+import { getDayInMonthISO } from "../finance/creditCardCycle.js";
 
 export const RECURRING_FREQUENCIES = [
   { value: "daily", label: "Daily" },
@@ -112,6 +113,7 @@ export function getNextDueOccurrence(schedule, transactions = [], todayISO = for
  */
 export function buildCalendarEvents({
   monthKey,
+  accounts = [],
   transactions = [],
   debts = [],
   goals = [],
@@ -206,6 +208,35 @@ export function buildCalendarEvents({
         subtitle: `${schedule.frequency}${posted ? " · posted" : " · scheduled"}`,
         posted
       });
+    }
+  }
+
+  // Credit card payment due dates and statement dates
+  for (const acc of accounts) {
+    if (acc.type !== "credit-card" || acc.status === "archived") continue;
+    if (acc.dueDay) {
+      const dueISO = getDayInMonthISO(monthKey, acc.dueDay);
+      if (dueISO) {
+        pushEvent(dueISO, {
+          id: `cc-due-${acc.id}-${dueISO}`,
+          kind: "repayment",
+          title: `${acc.name} bill due`,
+          amount: 0,
+          subtitle: "Credit card payment due date"
+        });
+      }
+    }
+    if (acc.statementDay) {
+      const stmtISO = getDayInMonthISO(monthKey, acc.statementDay);
+      if (stmtISO) {
+        pushEvent(stmtISO, {
+          id: `cc-stmt-${acc.id}-${stmtISO}`,
+          kind: "deadline",
+          title: `${acc.name} statement`,
+          amount: 0,
+          subtitle: "Credit card statement date"
+        });
+      }
     }
   }
 

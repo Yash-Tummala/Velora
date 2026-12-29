@@ -5,12 +5,14 @@ import {
   CheckCircle2,
   Plus,
   Search,
+  Smartphone,
   Trash2,
   Users
 } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import SplitExpenseModal from "../components/splits/SplitExpenseModal";
 import SettlementModal from "../components/splits/SettlementModal";
+import UpiPayModal from "../components/common/UpiPayModal";
 import ConfirmDialog from "../components/ui/ConfirmDialog";
 import { computeSplitBalances } from "../features/splits/splitEngine";
 import { formatCurrency, formatDate } from "../utils/format";
@@ -31,6 +33,7 @@ export default function Splits() {
   const [search, setSearch] = useState("");
   const [showSplitModal, setShowSplitModal] = useState(false);
   const [settlementSeed, setSettlementSeed] = useState(null);
+  const [upiTarget, setUpiTarget] = useState(null);
   const [pendingDelete, setPendingDelete] = useState(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
 
@@ -167,19 +170,36 @@ export default function Splits() {
                   </span>
                 </div>
                 {person.status !== "settled" && (
-                  <button
-                    type="button"
-                    className="secondary-button sm"
-                    onClick={() =>
-                      setSettlementSeed({
-                        person: person.name,
-                        direction: person.status === "owes-you" ? "received" : "paid",
-                        amount: Math.abs(person.netBalance)
-                      })
-                    }
-                  >
-                    Settle
-                  </button>
+                  <div className="inline-actions" style={{ gap: 6 }}>
+                    {person.status === "you-owe" && (
+                      <button
+                        type="button"
+                        className="primary-button sm"
+                        onClick={() =>
+                          setUpiTarget({
+                            recipientName: person.name,
+                            defaultAmount: Math.abs(person.netBalance),
+                            defaultNote: `Split settlement to ${person.name}`
+                          })
+                        }
+                      >
+                        <Smartphone size={13} /> Pay via UPI
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className="secondary-button sm"
+                      onClick={() =>
+                        setSettlementSeed({
+                          person: person.name,
+                          direction: person.status === "owes-you" ? "received" : "paid",
+                          amount: Math.abs(person.netBalance)
+                        })
+                      }
+                    >
+                      Settle
+                    </button>
+                  </div>
                 )}
               </div>
             ))}
@@ -392,6 +412,15 @@ export default function Splits() {
           existingPeople={existingPeople}
           onSave={addSettlement}
           onClose={() => setSettlementSeed(null)}
+        />
+      )}
+
+      {upiTarget && (
+        <UpiPayModal
+          recipientName={upiTarget.recipientName}
+          defaultAmount={upiTarget.defaultAmount}
+          defaultNote={upiTarget.defaultNote}
+          onClose={() => setUpiTarget(null)}
         />
       )}
 

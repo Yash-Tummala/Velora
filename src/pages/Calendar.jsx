@@ -62,13 +62,14 @@ export default function Calendar() {
     () =>
       buildCalendarEvents({
         monthKey: selectedMonth,
+        accounts: state.accounts,
         transactions: state.transactions,
         debts: state.debts,
         goals: state.goals,
         budgets: state.budgets,
         recurringSchedules: state.recurringSchedules
       }),
-    [selectedMonth, state.transactions, state.debts, state.goals, state.budgets, state.recurringSchedules]
+    [selectedMonth, state.accounts, state.transactions, state.debts, state.goals, state.budgets, state.recurringSchedules]
   );
 
   const calendarCells = useMemo(() => {

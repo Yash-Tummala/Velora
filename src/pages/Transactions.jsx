@@ -705,6 +705,7 @@ export default function Transactions() {
           transactions={state.transactions}
           categories={state.categories}
           accountBalances={accountBalances}
+          friendSavings={state.friendSavings}
           defaultAccountId={accountFilter !== "all" ? accountFilter : ""}
           defaultType={draftTx?.type || (typeFilter !== "all" ? typeFilter : "expense")}
           onSave={addTransaction}

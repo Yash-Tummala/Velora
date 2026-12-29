@@ -756,6 +756,7 @@ export default function Dashboard() {
           transactions={state.transactions}
           categories={state.categories}
           accountBalances={accountBalances}
+          friendSavings={state.friendSavings}
           onSave={addTransaction}
           onQuickAddCategory={addCategory}
           onClose={() => {

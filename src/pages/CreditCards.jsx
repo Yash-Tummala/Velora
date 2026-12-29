@@ -18,8 +18,10 @@ import AccountModal from "../components/accounts/AccountModal";
 import TransactionModal from "../components/transactions/TransactionModal";
 import ConfirmDialog from "../components/ui/ConfirmDialog";
 import { isLiabilityAccount, TRANSACTION_TYPES } from "../features/finance/types";
+import { getCardBillingCycle } from "../features/finance/creditCardCycle";
 import {
   formatCurrency,
+  formatDate,
   formatDateGroupLabel,
   formatSignedCurrency
 } from "../utils/format";
@@ -302,6 +304,29 @@ export default function CreditCards() {
 
                 <div className="account-card-name">{card.name}</div>
                 <div className="account-institution">{card.institution} · Credit card</div>
+
+                {(() => {
+                  const cycle = getCardBillingCycle(card);
+                  if (!cycle.dueDate && !cycle.statementDate) return null;
+                  const dueSoon = cycle.daysUntilDue !== null && cycle.daysUntilDue <= 7;
+                  return (
+                    <div className="inline-actions" style={{ marginTop: 10 }}>
+                      {cycle.dueDate && (
+                        <span className={`meta-chip ${dueSoon ? "amount-expense" : ""}`}>
+                          Due {formatDate(cycle.dueDate)}
+                          {cycle.daysUntilDue === 0
+                            ? " · Today"
+                            : cycle.daysUntilDue !== null
+                              ? ` · in ${cycle.daysUntilDue}d`
+                              : ""}
+                        </span>
+                      )}
+                      {cycle.statementDate && (
+                        <span className="meta-chip">Bill date {formatDate(cycle.statementDate)}</span>
+                      )}
+                    </div>
+                  );
+                })()}
 
                 <div className="account-card-balance">
                   <span>Amount owed</span>

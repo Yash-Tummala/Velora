@@ -15,6 +15,8 @@ export default function AccountModal({ account, defaultType = "savings", onSave,
           openingBalance: String(account.openingBalance ?? 0),
           openingDate: account.openingDate || getTodayISO(),
           creditLimit: account.creditLimit ? String(account.creditLimit) : "",
+          statementDay: account.statementDay ? String(account.statementDay) : "",
+          dueDay: account.dueDay ? String(account.dueDay) : "",
           color: account.color || CATEGORY_COLORS[0],
           status: account.status || "active"
         }
@@ -25,6 +27,8 @@ export default function AccountModal({ account, defaultType = "savings", onSave,
           openingBalance: "",
           openingDate: getTodayISO(),
           creditLimit: "",
+          statementDay: "",
+          dueDay: "",
           color: CATEGORY_COLORS[0],
           status: "active"
         }
@@ -50,11 +54,19 @@ export default function AccountModal({ account, defaultType = "savings", onSave,
 
     const amount = form.openingBalance === "" ? 0 : Number(form.openingBalance);
     const limit = form.creditLimit === "" ? 0 : Number(form.creditLimit);
+    const statementDay = form.statementDay === "" ? null : Number(form.statementDay);
+    const dueDay = form.dueDay === "" ? null : Number(form.dueDay);
 
     if (!form.name.trim()) return setError("Enter an account name.");
     if (!Number.isFinite(amount) || amount < 0) return setError("Opening balance must be zero or greater.");
     if (isCreditCard && (!Number.isFinite(limit) || limit < 0)) {
       return setError("Credit limit must be zero or greater.");
+    }
+    if (isCreditCard && statementDay !== null && (!Number.isInteger(statementDay) || statementDay < 1 || statementDay > 31)) {
+      return setError("Statement day must be between 1 and 31.");
+    }
+    if (isCreditCard && dueDay !== null && (!Number.isInteger(dueDay) || dueDay < 1 || dueDay > 31)) {
+      return setError("Due day must be between 1 and 31.");
     }
     if (!form.openingDate) return setError("Select an opening balance date.");
 
@@ -68,6 +80,8 @@ export default function AccountModal({ account, defaultType = "savings", onSave,
         openingBalance: amount,
         openingDate: form.openingDate,
         creditLimit: isCreditCard ? limit : 0,
+        statementDay: isCreditCard ? statementDay : null,
+        dueDay: isCreditCard ? dueDay : null,
         color: form.color,
         status: form.status,
         currency: account?.currency || "INR"
@@ -212,17 +226,43 @@ export default function AccountModal({ account, defaultType = "savings", onSave,
         </div>
 
         {isCreditCard && (
-          <label>
-            Credit limit (₹)
-            <input
-              type="number"
-              min="0"
-              step="0.01"
-              value={form.creditLimit}
-              onChange={(e) => setForm({ ...form, creditLimit: e.target.value })}
-              placeholder="e.g. 100000"
-            />
-          </label>
+          <>
+            <label>
+              Credit limit (₹)
+              <input
+                type="number"
+                min="0"
+                step="0.01"
+                value={form.creditLimit}
+                onChange={(e) => setForm({ ...form, creditLimit: e.target.value })}
+                placeholder="e.g. 100000"
+              />
+            </label>
+            <div className="form-row-2">
+              <label>
+                Statement day (1–31, optional)
+                <input
+                  type="number"
+                  min="1"
+                  max="31"
+                  value={form.statementDay}
+                  onChange={(e) => setForm({ ...form, statementDay: e.target.value })}
+                  placeholder="e.g. 15"
+                />
+              </label>
+              <label>
+                Payment due day (1–31, optional)
+                <input
+                  type="number"
+                  min="1"
+                  max="31"
+                  value={form.dueDay}
+                  onChange={(e) => setForm({ ...form, dueDay: e.target.value })}
+                  placeholder="e.g. 5"
+                />
+              </label>
+            </div>
+          </>
         )}
 
         {isCreditCard && (

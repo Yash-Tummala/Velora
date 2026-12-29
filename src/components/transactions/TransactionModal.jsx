@@ -25,6 +25,7 @@ export default function TransactionModal({
   transactions = [],
   categories,
   accountBalances,
+  friendSavings = [],
   defaultAccountId = "",
   defaultType = "expense",
   onSave,
@@ -177,6 +178,30 @@ export default function TransactionModal({
       selectedToAccount?.openingDate &&
       form.date &&
       form.date < selectedToAccount.openingDate);
+
+  // Detect if an expense/transfer might actually be returning a friend's custodial saving
+  const matchedFriendSaving = useMemo(() => {
+    if (!Array.isArray(friendSavings) || friendSavings.length === 0) return null;
+    if (
+      form.type !== TRANSACTION_TYPES.EXPENSE &&
+      form.type !== TRANSACTION_TYPES.TRANSFER
+    ) {
+      return null;
+    }
+    const text = `${form.personName || ""} ${form.title || ""}`.trim().toLowerCase();
+    if (text.length < 2) return null;
+    return (
+      friendSavings.find((fs) => {
+        const name = String(fs?.friendName || "").trim().toLowerCase();
+        if (!name || name.length < 2) return false;
+        const held = (Array.isArray(fs.entries) ? fs.entries : []).reduce(
+          (sum, e) => (e.type === "withdrawal" ? sum - Number(e.amount || 0) : sum + Number(e.amount || 0)),
+          0
+        );
+        return held > 0 && text.includes(name);
+      }) || null
+    );
+  }, [friendSavings, form.type, form.personName, form.title]);
 
   // Live credit limit warning for purchases on credit cards
   const creditLimitCheck = useMemo(() => {
@@ -570,6 +595,22 @@ export default function TransactionModal({
         {form.type === TRANSACTION_TYPES.CREDIT_REPAYMENT && cardAccounts.length === 0 && (
           <div className="form-hint warn">
             <AlertCircle size={14} /> Add a credit card account in Accounts before recording a card repayment.
+          </div>
+        )}
+
+        {matchedFriendSaving && (
+          <div className="form-hint warn" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>
+              <AlertCircle size={14} />
+              Returning money held for <strong>{matchedFriendSaving.friendName}</strong>? Record it as a friend return so their balance drops cleanly too.
+            </span>
+            <button
+              type="button"
+              className="secondary-button sm"
+              onClick={() => handleTypeChange(TRANSACTION_TYPES.CUSTODIAL_WITHDRAWAL)}
+            >
+              Switch to return
+            </button>
           </div>
         )}
 
