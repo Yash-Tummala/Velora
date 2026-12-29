@@ -151,6 +151,87 @@ export const PAYMENT_METHOD_LABELS = Object.fromEntries(
   PAYMENT_METHOD_OPTIONS.filter((o) => o.value).map((o) => [o.value, o.label])
 );
 
+export const UPI_APP_OPTIONS = [
+  "PhonePe",
+  "Google Pay (GPay)",
+  "Paytm",
+  "BHIM",
+  "Amazon Pay",
+  "CRED",
+  "Navi",
+  "Super.money",
+  "WhatsApp Pay",
+  "Other"
+];
+
+export const CHEQUE_TYPE_OPTIONS = [
+  "Crossed / Account payee",
+  "Bearer cheque",
+  "Order cheque",
+  "Post-dated cheque (PDC)",
+  "Self cheque",
+  "Other"
+];
+
+export const BANK_TRANSFER_TYPE_OPTIONS = ["IMPS", "NEFT", "RTGS", "Other"];
+
+export const AUTO_DEBIT_TYPE_OPTIONS = [
+  "UPI Autopay",
+  "NACH / e-Mandate",
+  "Card standing instruction",
+  "Other"
+];
+
+export const PAYMENT_DETAIL_LABELS = {
+  upi: "UPI app",
+  "debit-card": "Debit card",
+  "credit-card": "Credit card",
+  cheque: "Cheque type",
+  "bank-transfer": "Transfer type",
+  "auto-debit": "Mandate type"
+};
+
+/**
+ * Returns the contextual secondary dropdown options for a selected payment method.
+ * For debit cards and credit cards, dynamically derives options from the user's accounts.
+ */
+export function getPaymentDetailOptions(paymentMethod, accounts = []) {
+  if (paymentMethod === "upi") {
+    return UPI_APP_OPTIONS.map((name) => ({ value: name, label: name }));
+  }
+  if (paymentMethod === "debit-card") {
+    const bankAccounts = accounts.filter(
+      (a) => a.type !== "credit-card" && a.type !== "cash" && a.status === "active"
+    );
+    const derived = bankAccounts.map((a) => {
+      const label = `${a.name} Debit Card`;
+      return { value: label, label };
+    });
+    return [...derived, { value: "Other", label: "Other" }];
+  }
+  if (paymentMethod === "credit-card") {
+    const cards = accounts.filter((a) => a.type === "credit-card" && a.status === "active");
+    const derived = cards.map((a) => ({ value: a.name, label: a.name }));
+    return [...derived, { value: "Other", label: "Other" }];
+  }
+  if (paymentMethod === "cheque") {
+    return CHEQUE_TYPE_OPTIONS.map((name) => ({ value: name, label: name }));
+  }
+  if (paymentMethod === "bank-transfer") {
+    return BANK_TRANSFER_TYPE_OPTIONS.map((name) => ({ value: name, label: name }));
+  }
+  if (paymentMethod === "auto-debit") {
+    return AUTO_DEBIT_TYPE_OPTIONS.map((name) => ({ value: name, label: name }));
+  }
+  return [];
+}
+
+export function formatPaymentMethodLabel(paymentMethod, paymentDetail = "") {
+  if (!paymentMethod) return "";
+  const base = PAYMENT_METHOD_LABELS[paymentMethod] || paymentMethod;
+  return paymentDetail ? `${base} · ${paymentDetail}` : base;
+}
+
 export const SUGGESTED_ACCOUNTS = [
   { name: "SBI Savings", institution: "State Bank of India", type: "savings", color: "#54d5e8" },
   { name: "Axis Bank Savings", institution: "Axis Bank", type: "savings", color: "#9b82ff" },

@@ -4,10 +4,12 @@ import Modal from "../ui/Modal";
 import { CATEGORY_COLORS } from "../../constants/categories";
 import {
   getCategoryTypeForTransaction,
+  getPaymentDetailOptions,
   getTransactionTypeMeta,
   isCategoryRelevantType,
   isPersonRelevantType,
   needsDestinationAccount,
+  PAYMENT_DETAIL_LABELS,
   PAYMENT_METHOD_OPTIONS,
   TRANSACTION_TYPE_GROUPS,
   TRANSACTION_TYPE_META
@@ -62,6 +64,7 @@ export default function TransactionModal({
         title: seed.title || "",
         notes: seed.notes || "",
         paymentMethod: seed.paymentMethod || "",
+        paymentDetail: seed.paymentDetail || "",
         tagsInput: Array.isArray(seed.tags) ? seed.tags.join(", ") : "",
         personName: seed.personName || "",
         linkedTransactionId: seed.linkedTransactionId || "",
@@ -92,6 +95,7 @@ export default function TransactionModal({
       title: "",
       notes: "",
       paymentMethod: "",
+      paymentDetail: "",
       tagsInput: "",
       personName: "",
       linkedTransactionId: "",
@@ -311,6 +315,7 @@ export default function TransactionModal({
         title: form.title.trim(),
         notes: form.notes.trim(),
         paymentMethod: form.paymentMethod || null,
+        paymentDetail: form.paymentMethod ? (form.paymentDetail || null) : null,
         tags: parsedTags,
         personName: form.personName.trim(),
         linkedTransactionId: form.type === TRANSACTION_TYPES.REFUND ? (form.linkedTransactionId || null) : null,
@@ -602,21 +607,71 @@ export default function TransactionModal({
           />
         </label>
 
-        <div className="form-row-2">
-          <label>
-            Payment method
-            <select
-              value={form.paymentMethod}
-              onChange={(e) => setForm({ ...form, paymentMethod: e.target.value })}
-            >
-              {PAYMENT_METHOD_OPTIONS.map((opt) => (
-                <option key={opt.value || "none"} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          {showCategory ? (
+        {(() => {
+          const detailOptions = getPaymentDetailOptions(form.paymentMethod, accounts);
+          const detailLabel = PAYMENT_DETAIL_LABELS[form.paymentMethod] || "Payment detail";
+          return (
+            <div className="form-row-2">
+              <label>
+                Payment method
+                <select
+                  value={form.paymentMethod}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      paymentMethod: e.target.value,
+                      paymentDetail: ""
+                    })
+                  }
+                >
+                  {PAYMENT_METHOD_OPTIONS.map((opt) => (
+                    <option key={opt.value || "none"} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              {detailOptions.length > 0 ? (
+                <label>
+                  {detailLabel}
+                  <select
+                    value={form.paymentDetail}
+                    onChange={(e) => setForm({ ...form, paymentDetail: e.target.value })}
+                  >
+                    <option value="">Not specified</option>
+                    {detailOptions.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : showCategory ? (
+                <label>
+                  Subcategory (optional)
+                  <input
+                    value={form.subcategory}
+                    onChange={(e) => setForm({ ...form, subcategory: e.target.value })}
+                    placeholder="e.g. Coffee, Uber, Electricity"
+                  />
+                </label>
+              ) : (
+                <label>
+                  Tags (comma separated)
+                  <input
+                    value={form.tagsInput}
+                    onChange={(e) => setForm({ ...form, tagsInput: e.target.value })}
+                    placeholder="e.g. family, urgent"
+                  />
+                </label>
+              )}
+            </div>
+          );
+        })()}
+
+        {getPaymentDetailOptions(form.paymentMethod, accounts).length > 0 && showCategory && (
+          <div className="form-row-2">
             <label>
               Subcategory (optional)
               <input
@@ -625,19 +680,29 @@ export default function TransactionModal({
                 placeholder="e.g. Coffee, Uber, Electricity"
               />
             </label>
-          ) : (
             <label>
               Tags (comma separated)
               <input
                 value={form.tagsInput}
                 onChange={(e) => setForm({ ...form, tagsInput: e.target.value })}
-                placeholder="e.g. family, urgent"
+                placeholder="e.g. work, trip, monthly"
               />
             </label>
-          )}
-        </div>
+          </div>
+        )}
 
-        {showCategory && (
+        {getPaymentDetailOptions(form.paymentMethod, accounts).length > 0 && !showCategory && (
+          <label>
+            Tags (comma separated)
+            <input
+              value={form.tagsInput}
+              onChange={(e) => setForm({ ...form, tagsInput: e.target.value })}
+              placeholder="e.g. family, urgent"
+            />
+          </label>
+        )}
+
+        {getPaymentDetailOptions(form.paymentMethod, accounts).length === 0 && showCategory && (
           <div className="form-row-2">
             <label>
               Tags (comma separated)
@@ -660,6 +725,17 @@ export default function TransactionModal({
               <div />
             )}
           </div>
+        )}
+
+        {getPaymentDetailOptions(form.paymentMethod, accounts).length > 0 && showCategory && showPerson && (
+          <label>
+            Person (optional)
+            <input
+              value={form.personName}
+              onChange={(e) => setForm({ ...form, personName: e.target.value })}
+              placeholder="Who reimbursed you?"
+            />
+          </label>
         )}
 
         {form.type === TRANSACTION_TYPES.REIMBURSEMENT && (

@@ -303,6 +303,7 @@ export function AppProvider({ children }) {
       title: payload.title?.trim() || "",
       notes: payload.notes?.trim() || "",
       paymentMethod: payload.paymentMethod || null,
+      paymentDetail: payload.paymentMethod ? (payload.paymentDetail?.trim() || null) : null,
       tags: normalizeStringList(payload.tags),
       personName: payload.personName?.trim() || "",
       personId: payload.personId || null,

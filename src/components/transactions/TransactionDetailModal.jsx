@@ -1,6 +1,6 @@
 import { Copy, Pencil, RotateCcw, Trash2 } from "lucide-react";
 import Modal from "../ui/Modal";
-import { getTransactionTypeMeta, PAYMENT_METHOD_LABELS } from "../../constants/transactions";
+import { formatPaymentMethodLabel, getTransactionTypeMeta } from "../../constants/transactions";
 import { TRANSACTION_TYPES } from "../../features/finance/types";
 import { formatCurrency, formatDate } from "../../utils/format";
 import { fromMinorUnits, toMinorUnits } from "../../utils/ledger";
@@ -97,7 +97,7 @@ export default function TransactionDetailModal({
         {transaction.paymentMethod && (
           <div>
             <dt>Payment method</dt>
-            <dd>{PAYMENT_METHOD_LABELS[transaction.paymentMethod] || transaction.paymentMethod}</dd>
+            <dd>{formatPaymentMethodLabel(transaction.paymentMethod, transaction.paymentDetail)}</dd>
           </div>
         )}
         {transaction.personName && (

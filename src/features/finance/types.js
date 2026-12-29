@@ -108,6 +108,7 @@ export const transactionSchema = z
     title: z.string().trim().max(120).optional().default(""),
     notes: z.string().trim().max(500).optional().default(""),
     paymentMethod: z.enum(PAYMENT_METHODS).optional().nullable().default(null),
+    paymentDetail: z.string().trim().max(80).optional().nullable().default(null),
     tags: z.array(z.string().trim().min(1)).optional().default([]),
     personId: z.string().nullable().optional().default(null),
     debtId: z.string().nullable().optional().default(null),

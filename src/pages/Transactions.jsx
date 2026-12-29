@@ -24,6 +24,7 @@ import TransactionDetailModal from "../components/transactions/TransactionDetail
 import CategoryManagerModal from "../components/transactions/CategoryManagerModal";
 import ConfirmDialog from "../components/ui/ConfirmDialog";
 import {
+  formatPaymentMethodLabel,
   getTransactionTypeMeta,
   needsDestinationAccount,
   PAYMENT_METHOD_LABELS,
@@ -194,6 +195,7 @@ export default function Transactions() {
       title: tx.title ? `Refund: ${tx.title}` : "Refund",
       linkedTransactionId: tx.id,
       paymentMethod: tx.paymentMethod || "",
+      paymentDetail: tx.paymentDetail || "",
       tags: []
     });
     setShowTxModal(true);
@@ -230,7 +232,7 @@ export default function Transactions() {
         const toAcc = accountMap.get(tx.toAccountId)?.name || "";
         const cat = categoryMap.get(tx.categoryId)?.name || "";
         const meta = getTransactionTypeMeta(tx.type).label;
-        const method = PAYMENT_METHOD_LABELS[tx.paymentMethod] || tx.paymentMethod || "";
+        const method = formatPaymentMethodLabel(tx.paymentMethod, tx.paymentDetail);
         const tags = Array.isArray(tx.tags) ? tx.tags.join(" ") : "";
         const haystack = `${tx.title || ""} ${tx.notes || ""} ${acc} ${toAcc} ${cat} ${tx.subcategory || ""} ${tx.personName || ""} ${method} ${tags} ${meta} ${tx.type}`.toLowerCase();
         if (!haystack.includes(q)) return false;
@@ -361,7 +363,10 @@ export default function Transactions() {
               <span className={`category-pill ${meta.tone}`}>{meta.shortLabel}</span>
             )}
             {tx.paymentMethod && (
-              <span className="meta-chip">{PAYMENT_METHOD_LABELS[tx.paymentMethod]?.split(" ")[0] || tx.paymentMethod}</span>
+              <span className="meta-chip">
+                {PAYMENT_METHOD_LABELS[tx.paymentMethod]?.split(" ")[0] || tx.paymentMethod}
+                {tx.paymentDetail ? ` · ${tx.paymentDetail}` : ""}
+              </span>
             )}
           </div>
           <div className="tx-meta">
