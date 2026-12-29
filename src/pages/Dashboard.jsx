@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
-  ArrowDownRight,
+  ArrowDownLeft,
   ArrowLeftRight,
   ArrowRight,
   ArrowUpRight,
@@ -377,16 +377,17 @@ export default function Dashboard() {
                   tx.type === "income" ||
                   tx.type === "refund" ||
                   tx.type === "reimbursement" ||
-                  tx.type === "lending-repayment";
-                const isOutflow = tx.type === "expense" || tx.type === "credit-purchase";
+                  tx.type === "lending-repayment" ||
+                  tx.type === "custodial-deposit";
+                const isOutflow = tx.type === "expense" || tx.type === "credit-purchase" || tx.type === "custodial-withdrawal";
                 const fromAcc = accountMap.get(tx.accountId);
                 const toAcc = accountMap.get(tx.toAccountId);
                 const cat = tx.categoryId ? categoryMap.get(tx.categoryId) : null;
                 const Icon = isDestinationType
                   ? ArrowLeftRight
                   : isInflow
-                    ? ArrowUpRight
-                    : ArrowDownRight;
+                    ? ArrowDownLeft
+                    : ArrowUpRight;
 
                 const title =
                   tx.title ||

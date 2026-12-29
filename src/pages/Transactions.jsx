@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
-  ArrowDownRight,
+  ArrowDownLeft,
   ArrowLeftRight,
   ArrowUpRight,
   ChevronLeft,
@@ -50,7 +50,8 @@ function getTransactionIcon(type) {
   switch (type) {
     case TRANSACTION_TYPES.INCOME:
     case TRANSACTION_TYPES.LENDING_REPAYMENT:
-      return ArrowUpRight;
+    case TRANSACTION_TYPES.CUSTODIAL_DEPOSIT:
+      return ArrowDownLeft;
     case TRANSACTION_TYPES.CREDIT_PURCHASE:
     case TRANSACTION_TYPES.CREDIT_REPAYMENT:
       return CreditCard;
@@ -63,8 +64,9 @@ function getTransactionIcon(type) {
       return HandCoins;
     case TRANSACTION_TYPES.TRANSFER:
       return ArrowLeftRight;
+    case TRANSACTION_TYPES.CUSTODIAL_WITHDRAWAL:
     default:
-      return ArrowDownRight;
+      return ArrowUpRight;
   }
 }
 
