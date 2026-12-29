@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Download } from "lucide-react";
+import { Download, Printer } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import IncomeExpenseChart from "../components/charts/IncomeExpenseChart";
 import CashFlowChart from "../components/charts/CashFlowChart";
@@ -99,7 +99,13 @@ export default function Reports() {
           <h1>Reports</h1>
           <p>Slice cash flow, category spending, balances, net worth & export safe CSV reports.</p>
         </div>
-        <div className="heading-actions">
+        <div className="heading-actions no-print">
+          <button
+            className="primary-button"
+            onClick={() => window.print()}
+          >
+            <Printer size={15} /> <span>Print / PDF statement</span>
+          </button>
           <button
             className="secondary-button"
             onClick={() => exportTransactionsToCSV(filteredTransactions, state.accounts, state.categories)}
@@ -122,6 +128,11 @@ export default function Reports() {
           </button>
         </div>
       </section>
+
+      <div className="print-only print-statement-header">
+        <strong>Velora — Personal Finance Statement</strong>
+        <span>Generated {new Date().toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" })} · {monthsWindow}-month window</span>
+      </div>
 
       <section className="panel toolbar-panel">
         <div className="filters-grid expanded">

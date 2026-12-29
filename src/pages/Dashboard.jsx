@@ -24,6 +24,7 @@ import {
   computeMonthlySeries,
   computeNetWorthSeries
 } from "../features/finance/analytics";
+import { computeCashFlowForecast } from "../features/finance/cashFlowForecast";
 import { parseQuickAddText } from "../features/transactions/quickAddParser";
 import {
   formatCurrency,
@@ -196,6 +197,16 @@ export default function Dashboard() {
   }
 
   const overspentCount = monthBudgets.filter((x) => x.progress.isOverspent).length;
+
+  const forecast = useMemo(
+    () =>
+      computeCashFlowForecast({
+        currentAvailable: myMoney,
+        recurringSchedules: state.recurringSchedules,
+        horizonDays: 30
+      }),
+    [myMoney, state.recurringSchedules]
+  );
 
   return (
     <div className="page-stack">
@@ -742,6 +753,49 @@ export default function Dashboard() {
           })()}
         </Link>
       </section>
+
+      {state.accounts.length > 0 && (
+        <section className={`panel forecast-strip ${forecast.willGoNegative ? "is-risk" : ""}`}>
+          <div className="forecast-main">
+            <div>
+              <div className="eyebrow">30-DAY SAFE-TO-SPEND FORECAST</div>
+              <h2>
+                {forecast.willGoNegative ? (
+                  <span className="amount-expense">
+                    Shortfall risk · {formatCurrency(forecast.lowestProjectedBalance)}
+                  </span>
+                ) : (
+                  formatCurrency(forecast.safeToSpend)
+                )}
+              </h2>
+              <p className="muted small">
+                {forecast.upcomingEvents.length === 0
+                  ? "Add recurring bills or salary in Calendar to forecast your lowest balance before payday."
+                  : forecast.nextPayday
+                    ? `Lowest projected balance (${forecast.lowestBalanceDate}) · Next payday ${forecast.nextPayday.date} (+${formatCurrency(forecast.nextPayday.amount)})`
+                    : `Lowest projected balance on ${forecast.lowestBalanceDate} after upcoming recurring bills.`}
+              </p>
+            </div>
+            <div className="forecast-stats">
+              <div>
+                <span>Upcoming in</span>
+                <strong className="amount-income">+{formatCurrency(forecast.upcomingIncome)}</strong>
+              </div>
+              <div>
+                <span>Upcoming bills</span>
+                <strong className="amount-expense">-{formatCurrency(forecast.upcomingBills)}</strong>
+              </div>
+              <div>
+                <span>Projected 30d</span>
+                <strong>{formatCurrency(forecast.projectedEndingBalance)}</strong>
+              </div>
+              <Link to="/calendar" className="secondary-button">
+                <CalendarDays size={14} /> Manage schedules
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
 
       <AdBanner />
 

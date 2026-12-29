@@ -8,6 +8,7 @@ import {
   ChevronRight,
   CreditCard,
   Crown,
+  Landmark,
   LayoutDashboard,
   PanelLeftClose,
   PanelLeftOpen,
@@ -55,6 +56,7 @@ const NAV_GROUPS = [
     label: "INSIGHTS",
     links: [
       { to: "/reports", label: "Reports", icon: BarChart3 },
+      { to: "/investments", label: "Investments", icon: Landmark },
       { to: "/billing", label: "Billing & Pro", icon: Crown },
       { to: "/settings", label: "Settings", icon: Settings }
     ]

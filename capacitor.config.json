@@ -1,0 +1,20 @@
+{
+  "appId": "app.velora.finance",
+  "appName": "Velora",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "backgroundColor": "#0b0d17",
+      "showSpinner": false
+    }
+  }
+}

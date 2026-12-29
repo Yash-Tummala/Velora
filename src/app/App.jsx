@@ -17,6 +17,7 @@ import Borrowing from "../pages/Borrowing";
 import Splits from "../pages/Splits";
 import Calendar from "../pages/Calendar";
 import Reports from "../pages/Reports";
+import Investments from "../pages/Investments";
 import Billing from "../pages/Billing";
 import Settings from "../pages/Settings";
 
@@ -66,6 +67,7 @@ export default function App() {
         <Route path="splits" element={<Splits />} />
         <Route path="calendar" element={<Calendar />} />
         <Route path="reports" element={<Reports />} />
+        <Route path="investments" element={<Investments />} />
         <Route path="billing" element={<Billing />} />
         <Route path="settings" element={<Settings />} />
         <Route path="*" element={<Navigate to="/" replace />} />
