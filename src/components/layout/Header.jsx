@@ -141,10 +141,10 @@ export default function Header({
         >
           {sidebarCollapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}
         </button>
-        <div className="mobile-brand">
+        <Link to="/" className="mobile-brand brand-home-link" aria-label="Go to Overview" title="Go to Overview">
           <div className="brand-mark small">V</div>
           <strong>velora</strong>
-        </div>
+        </Link>
         <div className="breadcrumb">
           Personal workspace <span>/</span> <strong>My finances</strong>
         </div>

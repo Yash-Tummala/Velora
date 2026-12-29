@@ -1,4 +1,4 @@
-import { NavLink } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import {
   Activity,
   ArrowLeftRight,
@@ -83,11 +83,19 @@ export default function Sidebar({
   return (
     <aside className={classes} aria-label="Primary navigation">
       <div className="brand">
-        <div className="brand-mark" aria-hidden="true">V</div>
-        <div className="brand-text">
-          <strong>velora</strong>
-          <span>LOCAL FINANCE</span>
-        </div>
+        <Link
+          to="/"
+          className="brand-home-link"
+          onClick={() => onCloseMobile?.()}
+          aria-label="Go to Overview"
+          title="Go to Overview"
+        >
+          <div className="brand-mark" aria-hidden="true">V</div>
+          <div className="brand-text">
+            <strong>velora</strong>
+            <span>LOCAL FINANCE</span>
+          </div>
+        </Link>
         <button
           type="button"
           className="icon-button tiny desktop-brand-collapse"
