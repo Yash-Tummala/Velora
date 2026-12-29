@@ -351,11 +351,11 @@ export default function CreditCards() {
                 )}
 
                 <div className="account-card-bottom">
-                  <span>
+                  <span title="Opening balance owed + Net card activity = Current amount owed">
                     Opening {formatCurrency(summary.openingBalance)}
                     {summary.transactionCount > 0 && (
                       <>
-                        {" · "}
+                        {" · Net "}
                         <em
                           className={
                             summary.netChange > 0

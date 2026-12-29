@@ -309,11 +309,11 @@ export default function Accounts() {
                 )}
 
                 <div className="account-card-bottom">
-                  <span>
+                  <span title="Opening balance + Net change from transactions = Bank balance">
                     Opening {formatCurrency(summary.openingBalance)}
                     {summary.transactionCount > 0 && (
                       <>
-                        {" · "}
+                        {" · Net "}
                         <em
                           className={
                             isCard

@@ -31,7 +31,8 @@ export default defineConfig({
           "vendor-react": ["react", "react-dom", "react-router-dom"],
           "vendor-charts": ["recharts"],
           "vendor-icons": ["lucide-react"],
-          "vendor-utils": ["date-fns", "zod"]
+          "vendor-utils": ["date-fns", "zod"],
+          "vendor-supabase": ["@supabase/supabase-js"]
         }
       }
     }

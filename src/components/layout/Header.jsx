@@ -8,6 +8,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   RefreshCw,
+  Search,
   Sun,
   X
 } from "lucide-react";
@@ -21,7 +22,9 @@ export default function Header({
   sidebarCollapsed = false,
   onToggleSidebar,
   mobileNavOpen = false,
-  onToggleMobileNav
+  onToggleMobileNav,
+  onOpenPalette,
+  scrolled = false
 }) {
   const {
     user,
@@ -59,7 +62,7 @@ export default function Header({
     (localMode ? "Local Mode" : "");
 
   return (
-    <header className="topbar">
+    <header className={`topbar ${scrolled ? "is-scrolled" : ""}`}>
       <div className="topbar-left">
         <button
           type="button"
@@ -90,6 +93,20 @@ export default function Header({
       </div>
 
       <div className="topbar-actions">
+        {onOpenPalette && (
+          <button
+            type="button"
+            className="auth-header-btn cmd-trigger"
+            onClick={onOpenPalette}
+            aria-label="Open command palette"
+            title="Search pages, accounts & transactions (Ctrl+K)"
+          >
+            <Search size={14} />
+            <span>Search</span>
+            <kbd className="cmd-kbd mini">⌘K</kbd>
+          </button>
+        )}
+
         <span
           className={`local-status ${online ? "" : "offline"}`}
           title={online ? "All financial records stay in this browser" : "Working offline using cached app shell and IndexedDB"}

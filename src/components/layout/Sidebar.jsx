@@ -23,22 +23,42 @@ import {
   X
 } from "lucide-react";
 
-const links = [
-  { to: "/", label: "Overview", icon: LayoutDashboard, end: true },
-  { to: "/transactions", label: "Transactions", icon: ArrowLeftRight },
-  { to: "/accounts", label: "Accounts", icon: Wallet },
-  { to: "/credit-cards", label: "Credit cards", icon: CreditCard },
-  { to: "/categories", label: "Categories", icon: Tag },
-  { to: "/budgets", label: "Budgets", icon: PieChart },
-  { to: "/goals", label: "Savings goals", icon: Target },
-  { to: "/friends-savings", label: "Friends' savings", icon: PiggyBank },
-  { to: "/lending", label: "Lending", icon: TrendingUp },
-  { to: "/borrowing", label: "Borrowing", icon: TrendingDown },
-  { to: "/splits", label: "Split expenses", icon: Users },
-  { to: "/calendar", label: "Calendar", icon: CalendarDays },
-  { to: "/reports", label: "Reports", icon: BarChart3 },
-  { to: "/billing", label: "Billing & Pro", icon: Crown },
-  { to: "/settings", label: "Settings", icon: Settings }
+const NAV_GROUPS = [
+  {
+    label: "CORE",
+    links: [
+      { to: "/", label: "Overview", icon: LayoutDashboard, end: true },
+      { to: "/transactions", label: "Transactions", icon: ArrowLeftRight },
+      { to: "/accounts", label: "Accounts", icon: Wallet },
+      { to: "/credit-cards", label: "Credit cards", icon: CreditCard }
+    ]
+  },
+  {
+    label: "PLAN",
+    links: [
+      { to: "/budgets", label: "Budgets", icon: PieChart },
+      { to: "/goals", label: "Savings goals", icon: Target },
+      { to: "/categories", label: "Categories", icon: Tag },
+      { to: "/calendar", label: "Calendar", icon: CalendarDays }
+    ]
+  },
+  {
+    label: "PEOPLE",
+    links: [
+      { to: "/friends-savings", label: "Friends' savings", icon: PiggyBank },
+      { to: "/lending", label: "Lending", icon: TrendingUp },
+      { to: "/borrowing", label: "Borrowing", icon: TrendingDown },
+      { to: "/splits", label: "Split expenses", icon: Users }
+    ]
+  },
+  {
+    label: "INSIGHTS",
+    links: [
+      { to: "/reports", label: "Reports", icon: BarChart3 },
+      { to: "/billing", label: "Billing & Pro", icon: Crown },
+      { to: "/settings", label: "Settings", icon: Settings }
+    ]
+  }
 ];
 
 export default function Sidebar({
@@ -94,22 +114,25 @@ export default function Sidebar({
         </button>
       </div>
 
-      <div className="sidebar-label">WORKSPACE</div>
-
       <nav className="side-nav">
-        {links.map(({ to, label, icon: Icon, end }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={end}
-            title={label}
-            aria-label={label}
-            onClick={() => onCloseMobile?.()}
-            className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}
-          >
-            <Icon size={18} strokeWidth={1.8} />
-            <span className="nav-label">{label}</span>
-          </NavLink>
+        {NAV_GROUPS.map((group, groupIdx) => (
+          <div className={`nav-group ${groupIdx > 0 ? "has-divider" : ""}`} key={group.label}>
+            <div className="sidebar-label nav-group-label">{group.label}</div>
+            {group.links.map(({ to, label, icon: Icon, end }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={end}
+                title={label}
+                aria-label={label}
+                onClick={() => onCloseMobile?.()}
+                className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}
+              >
+                <Icon size={18} strokeWidth={1.8} />
+                <span className="nav-label">{label}</span>
+              </NavLink>
+            ))}
+          </div>
         ))}
       </nav>
 
