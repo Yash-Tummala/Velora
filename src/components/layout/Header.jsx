@@ -1,4 +1,5 @@
 import {
+  CheckCircle2,
   Cloud,
   CloudOff,
   Crown,
@@ -7,16 +8,37 @@ import {
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
+  Radio,
   RefreshCw,
   Search,
   Sun,
   X
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useSubscription } from "../../context/SubscriptionContext";
 import { getSettings, saveSettings } from "../../services/storageService";
+import LogoutModal from "../auth/LogoutModal";
+
+function formatRelativeSyncTime(isoString) {
+  if (!isoString) return "Not synced yet";
+  const ms = Date.parse(isoString);
+  if (Number.isNaN(ms)) return "Unknown";
+  const diffSec = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+  if (diffSec < 10) return "Just now";
+  if (diffSec < 60) return `${diffSec}s ago`;
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin}m ago`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return `${diffHr}h ago`;
+  return new Date(ms).toLocaleString("en-IN", {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit"
+  });
+}
 
 export default function Header({
   sidebarCollapsed = false,
@@ -31,14 +53,20 @@ export default function Header({
     isAuthenticated,
     localMode,
     syncStatus,
+    syncError,
+    lastSyncedAt,
+    pendingChangesCount,
+    realtimeConnected,
     syncNow,
-    signOut,
     leaveLocalMode
   } = useAuth();
   const { isPro } = useSubscription();
 
   const [theme, setTheme] = useState(() => getSettings().theme);
   const [online, setOnline] = useState(() => (typeof navigator !== "undefined" ? navigator.onLine : true));
+  const [syncPopoverOpen, setSyncPopoverOpen] = useState(false);
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const syncPopoverRef = useRef(null);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -56,10 +84,40 @@ export default function Header({
     };
   }, []);
 
+  useEffect(() => {
+    if (!syncPopoverOpen) return undefined;
+    function handleClickOutside(event) {
+      if (syncPopoverRef.current && !syncPopoverRef.current.contains(event.target)) {
+        setSyncPopoverOpen(false);
+      }
+    }
+    function handleKey(event) {
+      if (event.key === "Escape") setSyncPopoverOpen(false);
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKey);
+    };
+  }, [syncPopoverOpen]);
+
   const userLabel =
     user?.user_metadata?.full_name ||
     user?.email ||
     (localMode ? "Local Mode" : "");
+
+  const syncStatusLabel = !online
+    ? "Offline"
+    : syncStatus === "syncing"
+      ? "Syncing…"
+      : syncStatus === "error"
+        ? "Sync error"
+        : pendingChangesCount > 0
+          ? `${pendingChangesCount} pending`
+          : syncStatus === "synced"
+            ? "Synced"
+            : "Ready";
 
   return (
     <header className={`topbar ${scrolled ? "is-scrolled" : ""}`}>
@@ -115,29 +173,73 @@ export default function Header({
         </span>
 
         {isAuthenticated && isPro && (
-          <button
-            type="button"
-            className={`icon-button sync-btn ${syncStatus === "syncing" ? "is-syncing" : syncStatus === "error" ? "has-error" : ""}`}
-            onClick={() => syncNow()}
-            aria-label="Sync with Supabase"
-            title={
-              syncStatus === "syncing"
-                ? "Syncing with Supabase…"
-                : syncStatus === "error"
-                  ? "Sync failed — click to retry"
-                  : syncStatus === "synced"
-                    ? "Synced with Supabase — click to sync now"
-                    : "Sync with Supabase"
-            }
-          >
-            {syncStatus === "syncing" ? (
-              <RefreshCw size={16} />
-            ) : syncStatus === "error" || !online ? (
-              <CloudOff size={16} />
-            ) : (
-              <Cloud size={16} />
+          <div className="sync-popover-anchor" ref={syncPopoverRef}>
+            <button
+              type="button"
+              className={`icon-button sync-btn ${syncStatus === "syncing" ? "is-syncing" : syncStatus === "error" ? "has-error" : ""}`}
+              onClick={() => setSyncPopoverOpen((open) => !open)}
+              aria-label="Cloud sync status"
+              aria-expanded={syncPopoverOpen}
+              title={`Cloud sync: ${syncStatusLabel}`}
+            >
+              {syncStatus === "syncing" ? (
+                <RefreshCw size={16} />
+              ) : syncStatus === "error" || !online ? (
+                <CloudOff size={16} />
+              ) : (
+                <Cloud size={16} />
+              )}
+              {pendingChangesCount > 0 && online && (
+                <span className="sync-dot-badge" aria-hidden="true" />
+              )}
+            </button>
+
+            {syncPopoverOpen && (
+              <div className="sync-popover" role="dialog" aria-label="Sync status">
+                <div className="sync-popover-head">
+                  <strong>Cloud sync</strong>
+                  <span className={`sync-state-pill ${!online ? "offline" : syncStatus}`}>
+                    {syncStatus === "synced" && online ? <CheckCircle2 size={12} /> : null}
+                    {syncStatusLabel}
+                  </span>
+                </div>
+
+                <div className="sync-popover-rows">
+                  <div className="sync-popover-row">
+                    <span>Last synced</span>
+                    <strong>{formatRelativeSyncTime(lastSyncedAt)}</strong>
+                  </div>
+                  <div className="sync-popover-row">
+                    <span>Pending changes</span>
+                    <strong>{pendingChangesCount}</strong>
+                  </div>
+                  <div className="sync-popover-row">
+                    <span>Live updates</span>
+                    <strong className={realtimeConnected && online ? "text-positive" : "muted"}>
+                      <Radio size={12} style={{ verticalAlign: "-1px", marginRight: 4 }} />
+                      {realtimeConnected && online ? "Realtime active" : "Offline / idle"}
+                    </strong>
+                  </div>
+                </div>
+
+                {syncError && (
+                  <div className="sync-popover-error" role="alert">
+                    {syncError}
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  className="primary-btn full-width"
+                  disabled={syncStatus === "syncing" || !online}
+                  onClick={() => syncNow()}
+                >
+                  <RefreshCw size={14} className={syncStatus === "syncing" ? "spin" : ""} />
+                  {syncStatus === "syncing" ? "Syncing…" : "Sync now"}
+                </button>
+              </div>
             )}
-          </button>
+          </div>
         )}
 
         {isAuthenticated && !isPro && (
@@ -151,7 +253,7 @@ export default function Header({
           <button
             type="button"
             className="auth-header-btn"
-            onClick={() => (isAuthenticated ? signOut() : leaveLocalMode())}
+            onClick={() => (isAuthenticated ? setShowLogoutModal(true) : leaveLocalMode())}
             aria-label={isAuthenticated ? "Log out" : "Return to login"}
             title={isAuthenticated ? `Signed in as ${user?.email || userLabel} — click to log out` : "Open login screen"}
           >
@@ -170,6 +272,10 @@ export default function Header({
           {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
         </button>
       </div>
+
+      {showLogoutModal && (
+        <LogoutModal open={showLogoutModal} onClose={() => setShowLogoutModal(false)} />
+      )}
     </header>
   );
 }

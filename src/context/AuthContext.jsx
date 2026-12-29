@@ -24,6 +24,8 @@ export function AuthProvider({ children }) {
   );
   const [syncError, setSyncError] = useState("");
   const [lastSyncedAt, setLastSyncedAt] = useState(null);
+  const [pendingChangesCount, setPendingChangesCount] = useState(0);
+  const [realtimeConnected, setRealtimeConnected] = useState(false);
 
   const syncHandlersRef = useRef({
     syncNow: async () => ({ ok: false, error: "Sync bridge not ready." }),
@@ -184,9 +186,13 @@ export function AuthProvider({ children }) {
       syncStatus,
       syncError,
       lastSyncedAt,
+      pendingChangesCount,
+      realtimeConnected,
       setSyncStatus,
       setSyncError,
       setLastSyncedAt,
+      setPendingChangesCount,
+      setRealtimeConnected,
       registerSyncHandlers,
       syncNow,
       pushToCloud,
@@ -206,6 +212,8 @@ export function AuthProvider({ children }) {
       syncStatus,
       syncError,
       lastSyncedAt,
+      pendingChangesCount,
+      realtimeConnected,
       registerSyncHandlers,
       syncNow,
       pushToCloud,
@@ -233,9 +241,13 @@ const FALLBACK_AUTH = {
   syncStatus: "local-only",
   syncError: "",
   lastSyncedAt: null,
+  pendingChangesCount: 0,
+  realtimeConnected: false,
   setSyncStatus: () => {},
   setSyncError: () => {},
   setLastSyncedAt: () => {},
+  setPendingChangesCount: () => {},
+  setRealtimeConnected: () => {},
   registerSyncHandlers: () => {},
   syncNow: async () => ({ ok: false }),
   pushToCloud: async () => ({ ok: false }),

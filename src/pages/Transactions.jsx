@@ -16,12 +16,14 @@ import {
   Search,
   Tag,
   Trash2,
+  Upload,
   Wallet
 } from "lucide-react";
 import { useApp } from "../context/AppContext";
 import TransactionModal from "../components/transactions/TransactionModal";
 import TransactionDetailModal from "../components/transactions/TransactionDetailModal";
 import CategoryManagerModal from "../components/transactions/CategoryManagerModal";
+import CsvImportModal from "../components/transactions/CsvImportModal";
 import ConfirmDialog from "../components/ui/ConfirmDialog";
 import {
   formatPaymentMethodLabel,
@@ -83,7 +85,8 @@ export default function Transactions() {
     addCategory,
     updateCategory,
     deleteCategory,
-    seedStarterCategories
+    seedStarterCategories,
+    refreshTransactions
   } = useApp();
 
   const [searchParams, setSearchParams] = useSearchParams();
@@ -106,6 +109,7 @@ export default function Transactions() {
   const [draftTx, setDraftTx] = useState(null);
   const [detailTx, setDetailTx] = useState(null);
   const [showCatModal, setShowCatModal] = useState(false);
+  const [showCsvModal, setShowCsvModal] = useState(false);
   const [deletingTx, setDeletingTx] = useState(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteError, setDeleteError] = useState("");
@@ -431,6 +435,9 @@ export default function Transactions() {
           <p>Income, expenses, cards, refunds, transfers & debt entries backed by one ledger engine.</p>
         </div>
         <div className="heading-actions">
+          <button className="secondary-button" onClick={() => setShowCsvModal(true)} disabled={!dbReady || state.accounts.length === 0}>
+            <Upload size={15} /> <span>Import CSV</span>
+          </button>
           <button className="secondary-button" onClick={() => setShowCatModal(true)} disabled={!dbReady}>
             <Tag size={15} /> <span>Categories</span>
           </button>
@@ -747,6 +754,18 @@ export default function Transactions() {
             setDeletingTx(detailTx);
           }}
           onClose={() => setDetailTx(null)}
+        />
+      )}
+
+      {showCsvModal && (
+        <CsvImportModal
+          open={showCsvModal}
+          onClose={() => setShowCsvModal(false)}
+          accounts={state.accounts.filter((a) => a.status !== "archived")}
+          existingTransactions={state.transactions}
+          onImported={async () => {
+            await refreshTransactions();
+          }}
         />
       )}
 
