@@ -749,3 +749,126 @@
   outline-offset: 4px;
   border-radius: 10px;
 }
+
+/* ===== Public Landing Showcase (AdSense content quality) ===== */
+.auth-shell {
+  flex-direction: column;
+  align-items: center;
+  gap: 44px;
+  padding-top: 48px;
+  padding-bottom: 56px;
+}
+
+.landing-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 980px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 0 20px;
+}
+
+.landing-hero {
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.landing-hero h2 {
+  font-size: clamp(1.6rem, 3vw, 2.3rem);
+  line-height: 1.15;
+  margin: 0;
+}
+
+.landing-hero h2 em {
+  font-family: "Newsreader", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  color: var(--accent-primary, #a5b4fc);
+}
+
+.landing-hero p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.96rem;
+  line-height: 1.6;
+}
+
+.landing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.landing-card {
+  padding: 18px 20px;
+  border-radius: 18px;
+  background: var(--bg-card, rgba(20, 24, 42, 0.62));
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.1));
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.landing-card h3 {
+  margin: 2px 0 0;
+  font-size: 1rem;
+}
+
+.landing-card p {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.landing-faq {
+  padding: 22px 24px;
+  border-radius: 18px;
+  background: var(--bg-card, rgba(20, 24, 42, 0.56));
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.1));
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.landing-faq h3 {
+  margin: 0 0 14px;
+  font-size: 1.05rem;
+}
+
+.landing-faq-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px 24px;
+}
+
+.landing-faq-grid strong {
+  display: block;
+  font-size: 0.9rem;
+  margin-bottom: 4px;
+}
+
+.landing-faq-grid p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.landing-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 12px 4px 0;
+  border-top: 1px solid rgba(148, 163, 184, 0.14);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}

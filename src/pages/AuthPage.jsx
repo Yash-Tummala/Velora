@@ -2,15 +2,21 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   AlertCircle,
+  BarChart3,
   CheckCircle2,
+  CreditCard,
   Eye,
   EyeOff,
+  FileSpreadsheet,
   HardDrive,
   Lock,
   Mail,
   Moon,
+  PiggyBank,
+  ShieldCheck,
   Sun,
-  User
+  User,
+  Users
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { getSettings, saveSettings } from "../services/storageService";
@@ -296,6 +302,119 @@ export default function AuthPage() {
           <Link to="/terms">Terms of Service</Link>
         </nav>
       </div>
+
+      {/* Public publisher content for visitors and search crawlers */}
+      <section className="landing-content" aria-label="About Velora">
+        <div className="landing-hero">
+          <span className="eyebrow">VELORA v2.0 · PERSONAL FINANCE &amp; MONEY PLANNER</span>
+          <h2>
+            Clarity for every rupee, <em>without giving up your privacy.</em>
+          </h2>
+          <p>
+            Velora is a local-first personal finance tracker built for everyday banking in India.
+            Track savings accounts, credit card billing cycles, friends&apos; custodial money,
+            shared expenses, budgets, and 30-day cash-flow forecasts in one clean workspace — with
+            zero bank password sharing and optional cloud sync.
+          </p>
+        </div>
+
+        <div className="landing-grid">
+          <article className="landing-card">
+            <ShieldCheck size={20} />
+            <h3>Private, Double-Entry Accuracy</h3>
+            <p>
+              All calculations run through one integer-paise financial engine. Internal transfers
+              never inflate income or expenses, and credit card repayments are never double-counted.
+            </p>
+          </article>
+
+          <article className="landing-card">
+            <CreditCard size={20} />
+            <h3>Credit Cards &amp; Billing Cycles</h3>
+            <p>
+              Track limits, utilization bars, statement dates, and due-date countdowns in a
+              dedicated Credit Cards view that automatically surfaces due dates on your Calendar.
+            </p>
+          </article>
+
+          <article className="landing-card">
+            <PiggyBank size={20} />
+            <h3>Ring-Fenced Friends&apos; Savings</h3>
+            <p>
+              Holding a friend&apos;s money in your bank account? Velora keeps custodial funds
+              separate from both your personal savings and your liabilities so your real balance
+              stays clear.
+            </p>
+          </article>
+
+          <article className="landing-card">
+            <Users size={20} />
+            <h3>Splits, Lending &amp; UPI Links</h3>
+            <p>
+              Split group bills equally, by percentage, or exact share. Track partial loan
+              repayments and settle directly with zero-fee UPI payment deep links.
+            </p>
+          </article>
+
+          <article className="landing-card">
+            <FileSpreadsheet size={20} />
+            <h3>CSV Bank Statement Import</h3>
+            <p>
+              Import SBI, Axis, ICICI, and HDFC CSV statements locally inside your browser with
+              column mapping, preview tables, and automatic duplicate detection.
+            </p>
+          </article>
+
+          <article className="landing-card">
+            <BarChart3 size={20} />
+            <h3>30-Day Safe-to-Spend &amp; PDF</h3>
+            <p>
+              Project upcoming recurring bills and salary to find your lowest balance before
+              payday, track optional investments (FD, Mutual Funds, PPF, Gold), and print clean PDF
+              monthly statements.
+            </p>
+          </article>
+        </div>
+
+        <div className="landing-faq">
+          <h3>Frequently asked questions</h3>
+          <div className="landing-faq-grid">
+            <div>
+              <strong>Do I need to link my bank account or share passwords?</strong>
+              <p>
+                No. Velora never asks for banking credentials, OTPs, or PINs. You log transactions
+                manually, use Quick-Add, or import a CSV statement parsed strictly on your device.
+              </p>
+            </div>
+            <div>
+              <strong>Can I use Velora without creating an account?</strong>
+              <p>
+                Yes. Choose <em>Continue in Local Mode</em> above to store everything offline in
+                your browser&apos;s IndexedDB, with full JSON backup and CSV export anytime.
+              </p>
+            </div>
+            <div>
+              <strong>How does multi-device sync work?</strong>
+              <p>
+                Velora Pro uses delta sync with soft-delete tombstones and Supabase Realtime so
+                updates move quickly between your laptop and phone while staying offline-first.
+              </p>
+            </div>
+            <div>
+              <strong>Is my data kept when I log out on a shared computer?</strong>
+              <p>
+                On logout, Velora asks whether to keep your offline cache (for personal devices) or
+                export a backup and wipe the local IndexedDB cache completely.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <footer className="landing-footer">
+          <span>© {new Date().getFullYear()} Velora · Personal Finance &amp; Money Planner</span>
+          <span>Offline-first PWA · Built for clarity &amp; control</span>
+        </footer>
+      </section>
     </div>
   );
 }
