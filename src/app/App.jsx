@@ -4,6 +4,9 @@ import AppLayout from "../components/layout/AppLayout";
 import AuthPage from "../pages/AuthPage";
 import PrivacyPolicy from "../pages/PrivacyPolicy";
 import TermsOfService from "../pages/TermsOfService";
+import Guides from "../pages/Guides";
+import About from "../pages/About";
+import Contact from "../pages/Contact";
 import Dashboard from "../pages/Dashboard";
 import Accounts from "../pages/Accounts";
 import CreditCards from "../pages/CreditCards";
@@ -25,27 +28,22 @@ export default function App() {
   const { authLoading, canAccessApp } = useAuth();
   const { pathname } = useLocation();
 
-  // Always expose Privacy Policy and Terms of Service publicly (required for Google OAuth verification)
+  // Always expose public editorial and legal pages without login or loading spinners
   if (pathname === "/privacy") return <PrivacyPolicy />;
   if (pathname === "/terms") return <TermsOfService />;
-
-  if (authLoading) {
+  if (pathname === "/about") return <About />;
+  if (pathname === "/contact") return <Contact />;
+  if (pathname === "/guides" || pathname.startsWith("/guides/")) {
     return (
-      <div className="auth-shell">
-        <div className="ambient-sky" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </div>
-        <div className="auth-loading-card">
-          <div className="brand-mark" aria-hidden="true">V</div>
-          <p>Checking your Velora session…</p>
-        </div>
-      </div>
+      <Routes>
+        <Route path="/guides" element={<Guides />} />
+        <Route path="/guides/:slug" element={<Guides />} />
+      </Routes>
     );
   }
 
-  if (!canAccessApp) {
+  // Never block `/` with an empty session spinner — show public landing/login immediately
+  if (authLoading || !canAccessApp) {
     return <AuthPage />;
   }
 
@@ -53,6 +51,10 @@ export default function App() {
     <Routes>
       <Route path="/privacy" element={<PrivacyPolicy />} />
       <Route path="/terms" element={<TermsOfService />} />
+      <Route path="/guides" element={<Guides />} />
+      <Route path="/guides/:slug" element={<Guides />} />
+      <Route path="/about" element={<About />} />
+      <Route path="/contact" element={<Contact />} />
       <Route element={<AppLayout />}>
         <Route index element={<Dashboard />} />
         <Route path="accounts" element={<Accounts />} />

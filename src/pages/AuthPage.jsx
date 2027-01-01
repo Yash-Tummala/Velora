@@ -411,8 +411,12 @@ export default function AuthPage() {
         </div>
 
         <footer className="landing-footer">
-          <span>© {new Date().getFullYear()} Velora · Personal Finance &amp; Money Planner</span>
-          <span>Offline-first PWA · Built for clarity &amp; control</span>
+          <span>© {new Date().getFullYear()} Velora · velorafinance.xyz</span>
+          <nav className="public-footer-links" aria-label="Resources">
+            <Link to="/guides">Finance Guides</Link>
+            <Link to="/about">About</Link>
+            <Link to="/contact">Contact</Link>
+          </nav>
         </footer>
       </section>
     </div>
