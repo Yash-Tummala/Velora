@@ -1,4 +1,11 @@
 {
+  "redirects": [
+    {
+      "source": "/((?!api/).*)",
+      "destination": "https://velorafinance.xyz/$1",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/((?!api/).*)",
