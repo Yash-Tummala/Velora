@@ -681,3 +681,52 @@ select option:checked {
     transition: none !important;
   }
 }
+
+/* ===== Simple Calm Logout Modal ===== */
+.logout-simple-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.logout-simple-copy {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.logout-simple-copy strong {
+  color: var(--text);
+}
+
+.logout-simple-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.logout-simple-actions button {
+  min-height: 46px;
+  justify-content: center;
+  gap: 8px;
+}
+
+.logout-shared-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 140ms ease;
+}
+
+.logout-shared-link:hover:not(:disabled) {
+  color: var(--danger);
+}

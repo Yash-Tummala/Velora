@@ -1,5 +1,8 @@
 # Velora Changelog
 
+## v2.9.1 (2027-01-02) — PATCH
+- Simplify logout modal to remove technical jargon and match pill button styling
+
 ## v2.9.0 (2027-01-02) — MINOR
 - Rectify ui-design-mastery audit: animated hero counter, menu icon morph, landing hero preview, lazy route code-splitting & legacy white-text cleanup
 
