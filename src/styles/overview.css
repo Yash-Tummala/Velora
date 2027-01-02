@@ -8,15 +8,15 @@
  */
 
 .ov-shell {
-  --ov-bg-card: rgba(17, 21, 30, 0.74);
-  --ov-bg-inner: rgba(255, 255, 255, 0.035);
-  --ov-border: rgba(255, 255, 255, 0.08);
-  --ov-text: #f8fafc;
-  --ov-muted: #94a3b8;
-  --ov-accent: #34d399;
-  --ov-accent-soft: rgba(52, 211, 153, 0.14);
-  --ov-track: rgba(148, 163, 184, 0.16);
-  --ov-space: 24px;
+  --ov-bg-card: var(--surface);
+  --ov-bg-inner: var(--surface-2);
+  --ov-border: var(--border);
+  --ov-text: var(--text);
+  --ov-muted: var(--muted);
+  --ov-accent: var(--accent);
+  --ov-accent-soft: var(--accent-soft);
+  --ov-track: var(--track);
+  --ov-space: var(--space-unit, 24px);
 
   position: relative;
   display: flex;
@@ -26,36 +26,6 @@
   max-width: 960px;
   margin: 0 auto;
   padding-bottom: 104px; /* room for bottom thumb-zone button */
-}
-
-/* Soft dark ambient backdrop scoped to Overview */
-.ov-shell::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(640px 420px at 50% -10%, rgba(52, 211, 153, 0.12), transparent 68%),
-    radial-gradient(520px 420px at 85% 95%, rgba(148, 163, 184, 0.09), transparent 70%),
-    linear-gradient(180deg, #090c12 0%, #0d1119 100%);
-}
-
-[data-theme="light"] .ov-shell {
-  --ov-bg-card: rgba(255, 255, 255, 0.88);
-  --ov-bg-inner: rgba(15, 23, 42, 0.04);
-  --ov-border: rgba(15, 23, 42, 0.08);
-  --ov-text: #0f172a;
-  --ov-muted: #475569;
-  --ov-accent: #059669;
-  --ov-accent-soft: rgba(5, 150, 105, 0.12);
-  --ov-track: rgba(15, 23, 42, 0.1);
-}
-
-[data-theme="light"] .ov-shell::before {
-  background:
-    radial-gradient(640px 420px at 50% -10%, rgba(5, 150, 105, 0.09), transparent 68%),
-    linear-gradient(180deg, #f6f8fa 0%, #eef2f6 100%);
 }
 
 .ov-header {

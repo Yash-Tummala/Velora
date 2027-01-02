@@ -6,91 +6,146 @@
   font-family: var(--font-text);
   color-scheme: dark;
 
-  /* Money Planner — Dark Velvet Glass Palette */
-  --bg: #0f1328;
-  --page-bg: linear-gradient(155deg, #0d1730 0%, #16122e 45%, #241326 75%, #2b1a1c 100%);
-  --surface: linear-gradient(160deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04) 55%, rgba(255, 255, 255, 0.07));
-  --surface-solid: #1a1732;
-  --surface-2: rgba(255, 255, 255, 0.075);
-  --surface-3: rgba(255, 255, 255, 0.13);
-  --rail-bg: linear-gradient(170deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.04));
-  --glass-edge: rgba(255, 255, 255, 0.14);
-  --glass-inset: inset 0 1.5px 1px -0.5px rgba(255, 255, 255, 0.38), inset 0 0 0 1px var(--glass-edge);
-  --border: rgba(255, 255, 255, 0.12);
-  --track: rgba(255, 255, 255, 0.13);
-  --text: #f4f1ff;
-  --muted: #c6c1e2;
-  --subtle: #9a94ba;
+  /* Velora Unified Two-Color System — Dark Slate + Single Mint Accent */
+  --bg: #090c12;
+  --page-bg:
+    radial-gradient(760px 460px at 50% -12%, rgba(52, 211, 153, 0.12), transparent 68%),
+    radial-gradient(560px 420px at 90% 96%, rgba(148, 163, 184, 0.08), transparent 70%),
+    linear-gradient(180deg, #090c12 0%, #0d1119 100%);
 
-  --act: #ffffff;
-  --on-act: #17133a;
+  --surface: rgba(17, 21, 30, 0.76);
+  --surface-solid: #11151e;
+  --surface-2: rgba(255, 255, 255, 0.04);
+  --surface-3: rgba(255, 255, 255, 0.08);
+  --bg-card: rgba(17, 21, 30, 0.76);
+  --bg-elevated: #141923;
+  --bg-input: rgba(11, 14, 20, 0.72);
+  --topbar-bg: rgba(9, 12, 18, 0.78);
 
-  /* Semantic accents tuned for glass contrast */
-  --purple: #a992ff;
-  --cyan: #5eead4;
-  --green: #4ade9a;
-  --orange: #ffb088;
-  --danger: #ff7b8a;
-  --serif-accent: #a9baff;
+  --rail-bg: rgba(13, 17, 25, 0.78);
+  --glass-edge: rgba(255, 255, 255, 0.08);
+  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.06), inset 0 0 0 1px var(--glass-edge);
+  --border: rgba(255, 255, 255, 0.08);
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --track: rgba(148, 163, 184, 0.16);
 
-  /* Ambient Sky Orbs (dark) */
-  --orb-1: #1d6fae;
-  --orb-2: #5a3fc4;
-  --orb-3: #b0502c;
-  --orb-opacity: 0.52;
+  --text: #f8fafc;
+  --text-primary: #f8fafc;
+  --text-secondary: rgba(226, 232, 240, 0.9);
+  --muted: #94a3b8;
+  --text-muted: #94a3b8;
+  --subtle: #64748b;
 
-  /* Jewel-tone hero surfaces */
-  --hero-cobalt: radial-gradient(70% 90% at 92% 0%, #2f55d8 0%, transparent 62%), linear-gradient(130deg, rgba(5, 10, 54, 0.94), rgba(10, 23, 102, 0.86));
-  --hero-berry: linear-gradient(115deg, rgba(42, 5, 38, 0.94), rgba(92, 10, 69, 0.86));
-  --hero-violet: radial-gradient(80% 90% at 100% 100%, rgba(140, 84, 255, 0.94) 0%, transparent 70%), radial-gradient(70% 80% at 85% -10%, rgba(94, 52, 226, 0.8) 0%, transparent 70%), linear-gradient(135deg, rgba(24, 8, 82, 0.94), rgba(58, 24, 158, 0.85));
-  --hero-teal: linear-gradient(140deg, rgba(2, 24, 31, 0.94), rgba(6, 65, 74, 0.85));
+  /* Single bright accent reserved for active progress, key data & primary CTAs */
+  --accent: #34d399;
+  --accent-primary: #34d399;
+  --accent-soft: rgba(52, 211, 153, 0.14);
+  --accent-ink: #062118;
+  --accent-warning: #fbbf24;
 
-  --shadow: 0 22px 46px -22px rgba(0, 0, 0, 0.72);
-  --hero-shadow: inset 0 1.5px 1px -0.5px rgba(255, 255, 255, 0.58), inset 1px 0 1px -0.5px rgba(255, 255, 255, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.14), inset 0 -24px 40px -30px rgba(255, 255, 255, 0.34), 0 24px 44px -24px rgba(10, 4, 38, 0.78);
-  --modal-bg: rgba(27, 23, 52, 0.88);
-  --tag-lime-bg: #d9ffb8;
-  --tag-lime-ink: #1d3a05;
-  --tag-warn-bg: #ffd3c2;
-  --tag-warn-ink: #6b1a00;
+  --act: #34d399;
+  --on-act: #062118;
+
+  /* Harmonized semantic aliases (calm, never rainbow) */
+  --purple: #34d399;
+  --cyan: #34d399;
+  --green: #34d399;
+  --orange: #e2e8f0;
+  --danger: #f87171;
+  --serif-accent: #34d399;
+
+  /* Subtle ambient glow (no loud multi-color orbs) */
+  --orb-1: rgba(52, 211, 153, 0.16);
+  --orb-2: rgba(148, 163, 184, 0.08);
+  --orb-3: rgba(52, 211, 153, 0.06);
+  --orb-opacity: 0.25;
+
+  /* Calm dark card surfaces */
+  --hero-cobalt: rgba(17, 21, 30, 0.84);
+  --hero-berry: rgba(17, 21, 30, 0.84);
+  --hero-violet: rgba(17, 21, 30, 0.84);
+  --hero-teal: rgba(17, 21, 30, 0.84);
+
+  /* Unified radii & spacing rhythm */
+  --space-unit: 24px;
+  --radius-card: 24px;
+  --radius-inner: 12px;
+  --radius-pill: 999px;
+
+  --shadow: 0 20px 44px -24px rgba(0, 0, 0, 0.72);
+  --hero-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 20px 44px -24px rgba(0, 0, 0, 0.76);
+  --modal-bg: rgba(17, 21, 30, 0.94);
+  --tag-lime-bg: rgba(52, 211, 153, 0.16);
+  --tag-lime-ink: #6ee7b7;
+  --tag-warn-bg: rgba(248, 113, 113, 0.16);
+  --tag-warn-ink: #fca5a5;
 }
 
 :root[data-theme="light"] {
   color-scheme: light;
 
-  /* Money Planner — Frosted Daylight Glass Palette */
-  --bg: #dcebf1;
-  --page-bg: linear-gradient(155deg, #cfe6ef 0%, #e2e0f4 38%, #f8e6ea 70%, #ffeedd 100%);
-  --surface: linear-gradient(160deg, rgba(255, 255, 255, 0.74), rgba(255, 255, 255, 0.42) 55%, rgba(255, 255, 255, 0.54));
-  --surface-solid: #fdfbff;
-  --surface-2: rgba(255, 255, 255, 0.56);
-  --surface-3: rgba(23, 19, 58, 0.065);
-  --rail-bg: linear-gradient(170deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.28));
-  --glass-edge: rgba(255, 255, 255, 0.72);
-  --glass-inset: inset 0 1.5px 1px -0.5px #ffffff, inset 0 0 0 1px var(--glass-edge), inset 0 -20px 40px -28px rgba(255, 255, 255, 0.9);
-  --border: rgba(23, 19, 58, 0.11);
-  --track: rgba(23, 19, 58, 0.085);
-  --text: #17133a;
-  --muted: #4d4a6b;
-  --subtle: #6e6a8d;
+  /* Velora Unified Two-Color System — Light Slate + Single Emerald Accent */
+  --bg: #f6f8fa;
+  --page-bg:
+    radial-gradient(760px 460px at 50% -12%, rgba(5, 150, 105, 0.09), transparent 68%),
+    linear-gradient(180deg, #f6f8fa 0%, #eef2f6 100%);
 
-  --act: #17133a;
+  --surface: rgba(255, 255, 255, 0.88);
+  --surface-solid: #ffffff;
+  --surface-2: rgba(15, 23, 42, 0.035);
+  --surface-3: rgba(15, 23, 42, 0.065);
+  --bg-card: rgba(255, 255, 255, 0.88);
+  --bg-elevated: #ffffff;
+  --bg-input: rgba(255, 255, 255, 0.94);
+  --topbar-bg: rgba(246, 248, 250, 0.82);
+
+  --rail-bg: rgba(255, 255, 255, 0.84);
+  --glass-edge: rgba(15, 23, 42, 0.08);
+  --glass-inset: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px var(--glass-edge);
+  --border: rgba(15, 23, 42, 0.08);
+  --border-subtle: rgba(15, 23, 42, 0.09);
+  --track: rgba(15, 23, 42, 0.1);
+
+  --text: #0f172a;
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --muted: #475569;
+  --text-muted: #475569;
+  --subtle: #64748b;
+
+  --accent: #059669;
+  --accent-primary: #059669;
+  --accent-soft: rgba(5, 150, 105, 0.12);
+  --accent-ink: #ffffff;
+  --accent-warning: #d97706;
+
+  --act: #059669;
   --on-act: #ffffff;
 
-  --purple: #6344d4;
-  --cyan: #0b8a7e;
-  --green: #0f8a62;
-  --orange: #c95620;
-  --danger: #c22a12;
-  --serif-accent: #3b52b8;
+  --purple: #059669;
+  --cyan: #059669;
+  --green: #059669;
+  --orange: #334155;
+  --danger: #dc2626;
+  --serif-accent: #059669;
 
-  /* Ambient Sky Orbs (light) */
-  --orb-1: #7fcdf6;
-  --orb-2: #ac93ff;
-  --orb-3: #ff9f7a;
-  --orb-opacity: 0.75;
+  --orb-1: rgba(5, 150, 105, 0.1);
+  --orb-2: rgba(148, 163, 184, 0.08);
+  --orb-3: rgba(5, 150, 105, 0.05);
+  --orb-opacity: 0.25;
 
-  --shadow: 0 1px 2px rgba(48, 38, 100, 0.06), 0 22px 44px -26px rgba(48, 38, 120, 0.42);
-  --modal-bg: rgba(253, 251, 255, 0.90);
+  --hero-cobalt: rgba(255, 255, 255, 0.92);
+  --hero-berry: rgba(255, 255, 255, 0.92);
+  --hero-violet: rgba(255, 255, 255, 0.92);
+  --hero-teal: rgba(255, 255, 255, 0.92);
+
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 18px 36px -22px rgba(15, 23, 42, 0.18);
+  --hero-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 18px 36px -22px rgba(15, 23, 42, 0.18);
+  --modal-bg: rgba(255, 255, 255, 0.96);
+  --tag-lime-bg: rgba(5, 150, 105, 0.12);
+  --tag-lime-ink: #047857;
+  --tag-warn-bg: rgba(220, 38, 38, 0.1);
+  --tag-warn-ink: #b91c1c;
 }
 
 * { box-sizing: border-box; }
@@ -102,11 +157,11 @@ body {
   background: var(--page-bg) fixed;
   font-family: var(--font-text);
   font-weight: 500;
-  line-height: 1.42;
+  line-height: 1.45;
   -webkit-font-smoothing: antialiased;
 }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 a { color: inherit; text-decoration: none; }
-:focus-visible { outline: 2.5px solid #2f6bff; outline-offset: 2px; }
-option { color: #17133a; background: #fff; }
+:focus-visible { outline: 2.5px solid var(--accent); outline-offset: 2px; }
+option { color: #0f172a; background: #fff; }
