@@ -91,6 +91,7 @@ export default function Transactions() {
 
   const [searchParams, setSearchParams] = useSearchParams();
   const urlAccount = searchParams.get("account") || "all";
+  const urlDate = searchParams.get("date") || "";
 
   const [search, setSearch] = useState("");
   const [typeFilter, setTypeFilter] = useState("all");
@@ -103,6 +104,8 @@ export default function Transactions() {
   const [sortBy, setSortBy] = useState("date-desc");
   const [showFilters, setShowFilters] = useState(urlAccount !== "all");
   const [currentPage, setCurrentPage] = useState(1);
+  const [viewMode, setViewMode] = useState("by-date"); // "by-date" | "all"
+  const [selectedDate, setSelectedDate] = useState(urlDate);
 
   const [showTxModal, setShowTxModal] = useState(false);
   const [editingTx, setEditingTx] = useState(null);
@@ -118,6 +121,13 @@ export default function Transactions() {
     setAccountFilter(urlAccount);
     if (urlAccount !== "all") setShowFilters(true);
   }, [urlAccount]);
+
+  useEffect(() => {
+    if (urlDate) {
+      setSelectedDate(urlDate);
+      setViewMode("by-date");
+    }
+  }, [urlDate]);
 
   // Reset back to page 1 whenever filters or sorting change
   useEffect(() => {
@@ -264,6 +274,55 @@ export default function Transactions() {
     () => computeFlowSummary(filteredTransactions),
     [filteredTransactions]
   );
+
+  // Build unique descending date list with entry counts for fast date-wise navigation
+  const availableDates = useMemo(() => {
+    const counts = new Map();
+    for (const tx of filteredTransactions) {
+      if (!tx.date) continue;
+      counts.set(tx.date, (counts.get(tx.date) || 0) + 1);
+    }
+    return Array.from(counts.entries())
+      .sort((a, b) => b[0].localeCompare(a[0]))
+      .map(([date, count]) => ({ date, count }));
+  }, [filteredTransactions]);
+
+  const effectiveViewMode =
+    search.trim() !== "" || dateFrom !== "" || dateTo !== "" ? "all" : viewMode;
+
+  const activeDate = useMemo(() => {
+    if (selectedDate && availableDates.some((d) => d.date === selectedDate)) {
+      return selectedDate;
+    }
+    if (selectedDate && urlDate === selectedDate) {
+      return selectedDate;
+    }
+    return availableDates[0]?.date || getTodayISO();
+  }, [selectedDate, availableDates, urlDate]);
+
+  const activeDateIndex = availableDates.findIndex((d) => d.date === activeDate);
+  const olderDate = activeDateIndex >= 0 && activeDateIndex < availableDates.length - 1
+    ? availableDates[activeDateIndex + 1].date
+    : null;
+  const newerDate = activeDateIndex > 0 ? availableDates[activeDateIndex - 1].date : null;
+
+  const selectedDayTransactions = useMemo(
+    () => filteredTransactions.filter((tx) => tx.date === activeDate),
+    [filteredTransactions, activeDate]
+  );
+
+  const selectedDaySummary = useMemo(
+    () => computeFlowSummary(selectedDayTransactions),
+    [selectedDayTransactions]
+  );
+
+  function selectSpecificDate(nextDate) {
+    setSelectedDate(nextDate);
+    setViewMode("by-date");
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.set("date", nextDate);
+    setSearchParams(nextParams, { replace: true });
+  }
 
   const totalPages = Math.max(1, Math.ceil(filteredTransactions.length / PAGE_SIZE));
   const safePage = Math.min(currentPage, totalPages);
@@ -650,55 +709,157 @@ export default function Transactions() {
             </section>
           ) : (
             <section className="panel ledger-panel">
-              <div className="ledger-count-header">
-                <span>
-                  Showing <strong>{(safePage - 1) * PAGE_SIZE + 1}–{Math.min(safePage * PAGE_SIZE, filteredTransactions.length)}</strong> of{" "}
-                  <strong>{filteredTransactions.length}</strong>{" "}
-                  {filteredTransactions.length === 1 ? "entry" : "entries"}
-                  {hasActiveFilters ? ` (filtered from ${state.transactions.length})` : ""}
-                </span>
-                <span className="muted-tip">Click any row for full details</span>
-              </div>
-
-              {groupedByDate ? (
-                groupedByDate.map((group) => (
-                  <div className="tx-date-group" key={group.date}>
-                    <div className="tx-date-heading">{formatDateGroupLabel(group.date)}</div>
-                    <div className="tx-list">{group.items.map(renderTransactionRow)}</div>
-                  </div>
-                ))
-              ) : (
-                <div className="tx-list">{paginatedTransactions.map(renderTransactionRow)}</div>
-              )}
-
-              {totalPages > 1 && (
-                <div className="pagination-bar">
+              <div className="tx-ledger-topbar">
+                <div className="tx-view-toggle" role="tablist" aria-label="Transaction view mode">
                   <button
                     type="button"
-                    className="secondary-button sm"
-                    disabled={safePage <= 1}
-                    onClick={() => {
-                      setCurrentPage((p) => Math.max(1, p - 1));
-                      window.scrollTo({ top: 0, behavior: "smooth" });
-                    }}
+                    role="tab"
+                    aria-selected={effectiveViewMode === "by-date"}
+                    className={effectiveViewMode === "by-date" ? "active" : ""}
+                    onClick={() => setViewMode("by-date")}
                   >
-                    <ChevronLeft size={15} /> Previous
+                    By date
                   </button>
-                  <span className="pagination-info">
-                    Page <strong>{safePage}</strong> of <strong>{totalPages}</strong>
-                  </span>
                   <button
                     type="button"
-                    className="secondary-button sm"
-                    disabled={safePage >= totalPages}
-                    onClick={() => {
-                      setCurrentPage((p) => Math.min(totalPages, p + 1));
-                      window.scrollTo({ top: 0, behavior: "smooth" });
-                    }}
+                    role="tab"
+                    aria-selected={effectiveViewMode === "all"}
+                    className={effectiveViewMode === "all" ? "active" : ""}
+                    onClick={() => setViewMode("all")}
                   >
-                    Next <ChevronRight size={15} />
+                    All entries ({filteredTransactions.length})
                   </button>
                 </div>
+
+                {effectiveViewMode === "by-date" ? (
+                  <div className="tx-date-nav">
+                    <button
+                      type="button"
+                      className="icon-button tiny"
+                      disabled={!olderDate}
+                      onClick={() => olderDate && selectSpecificDate(olderDate)}
+                      aria-label="Previous date with transactions"
+                      title={olderDate ? `Go to ${formatDateGroupLabel(olderDate)}` : "No older dates"}
+                    >
+                      <ChevronLeft size={16} />
+                    </button>
+                    <input
+                      type="date"
+                      className="tx-date-jump-input"
+                      aria-label="Jump to date"
+                      value={activeDate}
+                      onChange={(e) => e.target.value && selectSpecificDate(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      className="icon-button tiny"
+                      disabled={!newerDate}
+                      onClick={() => newerDate && selectSpecificDate(newerDate)}
+                      aria-label="Next date with transactions"
+                      title={newerDate ? `Go to ${formatDateGroupLabel(newerDate)}` : "No newer dates"}
+                    >
+                      <ChevronRight size={16} />
+                    </button>
+                  </div>
+                ) : (
+                  <span className="muted-tip">
+                    Showing <strong>{(safePage - 1) * PAGE_SIZE + 1}–{Math.min(safePage * PAGE_SIZE, filteredTransactions.length)}</strong> of{" "}
+                    <strong>{filteredTransactions.length}</strong>
+                  </span>
+                )}
+              </div>
+
+              {effectiveViewMode === "by-date" ? (
+                <>
+                  <div className="tx-day-pills" aria-label="Jump to recent dates">
+                    {availableDates.slice(0, 14).map((item) => (
+                      <button
+                        type="button"
+                        key={item.date}
+                        className={`tx-day-pill ${item.date === activeDate ? "active" : ""}`}
+                        onClick={() => selectSpecificDate(item.date)}
+                      >
+                        <span>{formatDateGroupLabel(item.date)}</span>
+                        <small>{item.count}</small>
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="tx-day-summary-bar">
+                    <div>
+                      <strong>{formatDateGroupLabel(activeDate)}</strong>
+                      <span className="muted small">
+                        {" "}· {selectedDayTransactions.length} {selectedDayTransactions.length === 1 ? "entry" : "entries"}
+                      </span>
+                    </div>
+                    <div className="tx-day-summary-nums">
+                      <span className="amount-income">+{formatCurrency(selectedDaySummary.income)}</span>
+                      <span>Out {formatCurrency(selectedDaySummary.expenses)}</span>
+                    </div>
+                  </div>
+
+                  {selectedDayTransactions.length === 0 ? (
+                    <div className="ov-empty" style={{ padding: "32px 16px" }}>
+                      No transactions recorded on <strong>{formatDateGroupLabel(activeDate)}</strong>.
+                      {availableDates[0]?.date && (
+                        <div style={{ marginTop: 10 }}>
+                          <button
+                            type="button"
+                            className="secondary-button"
+                            onClick={() => selectSpecificDate(availableDates[0].date)}
+                          >
+                            Jump to latest ({formatDateGroupLabel(availableDates[0].date)})
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="tx-list">{selectedDayTransactions.map(renderTransactionRow)}</div>
+                  )}
+                </>
+              ) : (
+                <>
+                  {groupedByDate ? (
+                    groupedByDate.map((group) => (
+                      <div className="tx-date-group" key={group.date}>
+                        <div className="tx-date-heading">{formatDateGroupLabel(group.date)}</div>
+                        <div className="tx-list">{group.items.map(renderTransactionRow)}</div>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="tx-list">{paginatedTransactions.map(renderTransactionRow)}</div>
+                  )}
+
+                  {totalPages > 1 && (
+                    <div className="pagination-bar">
+                      <button
+                        type="button"
+                        className="secondary-button sm"
+                        disabled={safePage <= 1}
+                        onClick={() => {
+                          setCurrentPage((p) => Math.max(1, p - 1));
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        }}
+                      >
+                        <ChevronLeft size={15} /> Previous
+                      </button>
+                      <span className="pagination-info">
+                        Page <strong>{safePage}</strong> of <strong>{totalPages}</strong>
+                      </span>
+                      <button
+                        type="button"
+                        className="secondary-button sm"
+                        disabled={safePage >= totalPages}
+                        onClick={() => {
+                          setCurrentPage((p) => Math.min(totalPages, p + 1));
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        }}
+                      >
+                        Next <ChevronRight size={15} />
+                      </button>
+                    </div>
+                  )}
+                </>
               )}
             </section>
           )}

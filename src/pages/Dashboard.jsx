@@ -302,7 +302,7 @@ export default function Dashboard() {
         <div className="ov-dots-row">
           {sevenDays.map((day) => (
             <Link
-              to="/transactions"
+              to={`/transactions?date=${day.iso}`}
               className="ov-day-dot ov-interactive-item"
               key={day.iso}
               aria-label={`${day.fullDate}: ${day.hasSpend ? `${formatCurrency(day.spent)} spent` : "No spending day"}`}
