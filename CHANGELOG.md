@@ -1,5 +1,8 @@
 # Velora Changelog
 
+## v2.9.0 (2027-01-02) — MINOR
+- Rectify ui-design-mastery audit: animated hero counter, menu icon morph, landing hero preview, lazy route code-splitting & legacy white-text cleanup
+
 ## v2.8.2 (2027-01-02) — PATCH
 - Fix invisible white text on Velora Pro billing card in light mode
 

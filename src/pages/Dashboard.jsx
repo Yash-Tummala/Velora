@@ -14,11 +14,8 @@ import {
   getCurrentMonthISO,
   getGreeting
 } from "../utils/format";
-import {
-  computeBudgetProgress,
-  computeMonthlySummary,
-  sortTransactions
-} from "../utils/ledger";
+import { computeBudgetProgress, computeMonthlySummary, sortTransactions } from "../utils/ledger";
+import { useAnimatedNumber } from "../hooks/useAnimatedNumber";
 import "../styles/overview.css";
 
 function RingIndicator({ percent = 0, label, valueText, sub, to }) {
@@ -86,6 +83,7 @@ export default function Dashboard() {
   const availableBalances = netWorthSnapshot?.liquidAssets ?? 0;
   const heldForFriends = netWorthSnapshot?.heldForFriends ?? 0;
   const myMoney = netWorthSnapshot?.myLiquidSavings ?? availableBalances;
+  const animatedMyMoney = useAnimatedNumber(myMoney, 520);
 
   const forecast = useMemo(
     () =>
@@ -189,7 +187,7 @@ export default function Dashboard() {
             />
           </svg>
           <div className="ov-arc-center">
-            <strong className="ov-hero-amount">{formatCurrency(myMoney)}</strong>
+            <strong className="ov-hero-amount">{formatCurrency(animatedMyMoney)}</strong>
             <span className="ov-hero-pct">
               {monthlySummary.income > 0 ? `${savingsPct}% saved this month` : "Ready to track"}
             </span>

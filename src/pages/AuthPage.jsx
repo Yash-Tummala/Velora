@@ -318,6 +318,27 @@ export default function AuthPage() {
           </p>
         </div>
 
+        {/* Cohesive frosted-glass product visual (Composition Rule 4: One piece of art) */}
+        <div className="landing-preview-frame" aria-label="Velora interface preview illustration">
+          <div className="landing-preview-badge">Interface preview</div>
+          <div className="landing-preview-arc">
+            <svg viewBox="0 0 260 144" aria-hidden="true">
+              <path className="lp-arc-track" d="M 20 130 A 110 110 0 0 1 240 130" />
+              <path className="lp-arc-fill" d="M 20 130 A 110 110 0 0 1 206 50" />
+            </svg>
+            <div className="landing-preview-center">
+              <small>Money that is yours</small>
+              <strong>Your real balance</strong>
+              <span>Friends&apos; money excluded</span>
+            </div>
+          </div>
+          <div className="landing-preview-pills">
+            <div><small>Safe for 30 days</small><strong>Forecast</strong></div>
+            <div><small>Zero double-count</small><strong>Ledger</strong></div>
+            <div><small>Offline-first</small><strong>IndexedDB</strong></div>
+          </div>
+        </div>
+
         <div className="landing-grid">
           <article className="landing-card">
             <ShieldCheck size={20} />

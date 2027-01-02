@@ -122,12 +122,14 @@ export default function Header({
       <div className="topbar-left">
         <button
           type="button"
-          className="icon-button mobile-nav-trigger"
+          className={`icon-button mobile-nav-trigger ${mobileNavOpen ? "is-open" : ""}`}
           onClick={onToggleMobileNav}
           aria-label={mobileNavOpen ? "Close navigation menu" : "Open navigation menu"}
           aria-expanded={mobileNavOpen}
         >
-          {mobileNavOpen ? <X size={18} /> : <Menu size={18} />}
+          <span className="morph-icon" aria-hidden="true">
+            {mobileNavOpen ? <X size={18} /> : <Menu size={18} />}
+          </span>
         </button>
         <Link to="/" className="mobile-brand brand-home-link" aria-label="Go to Overview" title="Go to Overview">
           <div className="brand-mark small">V</div>
