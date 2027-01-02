@@ -1,5 +1,8 @@
 # Velora Changelog
 
+## v2.8.2 (2027-01-02) — PATCH
+- Fix invisible white text on Velora Pro billing card in light mode
+
 ## v2.8.1 (2027-01-02) — PATCH
 - Fix Razorpay billing on velorafinance.xyz by routing API calls to Vercel backend with CORS
 

@@ -151,7 +151,7 @@ export default function Sidebar({
           <Activity size={16} />
           <span className="nav-label">Stored on this device</span>
         </div>
-        <span className="version-label">VELORA LOCAL · v2.8.1</span>
+        <span className="version-label">VELORA LOCAL · v2.8.2</span>
       </div>
     </aside>
   );

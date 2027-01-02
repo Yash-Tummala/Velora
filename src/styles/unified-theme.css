@@ -483,3 +483,27 @@ select option:checked {
     color: var(--accent);
   }
 }
+
+/* ===== Billing Pro Card Light/Dark Sync Fix ===== */
+.billing-card.pro,
+.billing-card.pro h2,
+.billing-card.pro h3,
+.billing-card.pro strong,
+.billing-card.pro p,
+.billing-price.pro strong,
+.billing-features.pro li {
+  color: var(--text) !important;
+}
+
+.billing-card.pro {
+  border-color: rgba(52, 211, 153, 0.34) !important;
+}
+
+.billing-card.pro .billing-card-head p,
+.billing-price.pro span {
+  color: var(--muted) !important;
+}
+
+.billing-features.pro li svg {
+  color: var(--accent) !important;
+}
