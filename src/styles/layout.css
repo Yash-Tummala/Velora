@@ -1168,3 +1168,73 @@
     padding: 20px;
   }
 }
+
+/* ===== Design Engineering Polish (5 Skills Rules) ===== */
+h1, h2, h3, .landing-hero h2, .public-hero h1, .public-article h1 {
+  text-wrap: balance;
+}
+
+.inv-card-value,
+.forecast-main h2,
+.forecast-stats strong,
+.sync-popover-row strong,
+.csv-preview-table td {
+  font-variant-numeric: tabular-nums;
+}
+
+.primary-button,
+.secondary-button,
+.danger-btn,
+.auth-google-btn,
+.icon-button {
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    opacity 160ms ease;
+}
+
+.primary-button:active:not(:disabled),
+.secondary-button:active:not(:disabled),
+.danger-btn:active:not(:disabled),
+.icon-button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* Concentric inner radius for CTA box inside rounded article card (20px outer - 28px padding safe / 12px nested) */
+.public-article .public-cta-box {
+  border-radius: 12px;
+}
+
+@media (max-width: 768px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  .primary-button,
+  .secondary-button,
+  .danger-btn,
+  .auth-google-btn,
+  .nav-link {
+    min-height: 44px;
+  }
+
+  .topbar .icon-button,
+  .mobile-nav-trigger {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primary-button,
+  .secondary-button,
+  .danger-btn,
+  .auth-google-btn,
+  .icon-button,
+  .public-guide-card {
+    transition: none !important;
+  }
+}
