@@ -10,6 +10,7 @@ import {
   formatCurrency,
   formatDateGroupLabel,
   formatMonthLabel,
+  formatSignedCurrency,
   getCurrentMonthISO,
   getGreeting
 } from "../utils/format";
@@ -50,7 +51,8 @@ function getLast7Days() {
     d.setDate(today.getDate() - i);
     const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     const label = d.toLocaleDateString("en-IN", { weekday: "short" }).slice(0, 2);
-    days.push({ iso, label });
+    const fullDate = d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+    days.push({ iso, label, fullDate });
   }
   return days;
 }
@@ -130,15 +132,25 @@ export default function Dashboard() {
 
   // 7-day dot matrix: mint dot = no money spent (calm day), grey dot = money went out
   const sevenDays = useMemo(() => {
-    const spendDays = new Set(
-      state.transactions
-        .filter((tx) => tx.type === "expense" || tx.type === "credit-purchase")
-        .map((tx) => tx.date)
-    );
-    return getLast7Days().map((d) => ({
-      ...d,
-      hasSpend: spendDays.has(d.iso)
-    }));
+    const byDay = new Map();
+    for (const tx of state.transactions) {
+      if (tx.type !== "expense" && tx.type !== "credit-purchase") continue;
+      if (!tx.date) continue;
+      const prev = byDay.get(tx.date) || { spent: 0, count: 0 };
+      byDay.set(tx.date, {
+        spent: prev.spent + (Number(tx.amount) || 0),
+        count: prev.count + 1
+      });
+    }
+    return getLast7Days().map((d) => {
+      const info = byDay.get(d.iso) || { spent: 0, count: 0 };
+      return {
+        ...d,
+        spent: info.spent,
+        count: info.count,
+        hasSpend: info.spent > 0
+      };
+    });
   }, [state.transactions]);
 
   const recentTransactions = useMemo(
@@ -241,13 +253,16 @@ export default function Dashboard() {
         />
       </section>
 
-      {/* Rule 5: 6-Month Bar Chart */}
+      {/* Rule 5: 6-Month Bar Chart (interactive hover tooltip + click to open Reports) */}
       <section className="ov-card" aria-label="6 month trend">
         <div className="ov-section-head">
           <h2>Last 6 months</h2>
           <div className="ov-bar-legend">
             <span><i className="in" />In</span>
             <span><i className="out" />Out</span>
+            <Link to="/reports" className="ov-section-link">
+              Reports <ArrowRight size={13} />
+            </Link>
           </div>
         </div>
         <div className="ov-bars">
@@ -255,19 +270,30 @@ export default function Dashboard() {
             const inH = Math.max(4, Math.round(((item.income || 0) / maxBarValue) * 100));
             const outH = Math.max(4, Math.round(((item.expenses || 0) / maxBarValue) * 100));
             return (
-              <div className="ov-bar-col" key={item.monthKey}>
-                <div className="ov-bar-pair" title={`${item.label}: In ${formatCurrency(item.income)} · Out ${formatCurrency(item.expenses)}`}>
+              <Link
+                to="/reports"
+                className="ov-bar-col ov-interactive-item"
+                key={item.monthKey}
+                aria-label={`${item.fullLabel}: In ${formatCurrency(item.income)}, Out ${formatCurrency(item.expenses)}`}
+              >
+                <div className="ov-hover-tip" role="tooltip">
+                  <strong>{item.fullLabel}</strong>
+                  <span className="tip-in">In +{formatCurrency(item.income)}</span>
+                  <span>Out {formatCurrency(item.expenses)}</span>
+                  <span className="tip-net">Net {formatSignedCurrency(item.savings)}</span>
+                </div>
+                <div className="ov-bar-pair">
                   <div className="ov-bar in" style={{ height: `${item.income > 0 ? inH : 4}%` }} />
                   <div className="ov-bar out" style={{ height: `${item.expenses > 0 ? outH : 4}%` }} />
                 </div>
-                <span>{item.label}</span>
-              </div>
+                <span className="ov-axis-label">{item.month}</span>
+              </Link>
             );
           })}
         </div>
       </section>
 
-      {/* Rule 5: 7-Day Dot Matrix */}
+      {/* Rule 5: 7-Day Dot Matrix (interactive hover tooltip + click to open Transactions) */}
       <section className="ov-card" aria-label="Last 7 days">
         <div className="ov-section-head">
           <h2>Last 7 days</h2>
@@ -275,10 +301,26 @@ export default function Dashboard() {
         </div>
         <div className="ov-dots-row">
           {sevenDays.map((day) => (
-            <div className="ov-day-dot" key={day.iso} title={day.hasSpend ? "Spent money" : "No spending"}>
+            <Link
+              to="/transactions"
+              className="ov-day-dot ov-interactive-item"
+              key={day.iso}
+              aria-label={`${day.fullDate}: ${day.hasSpend ? `${formatCurrency(day.spent)} spent` : "No spending day"}`}
+            >
+              <div className="ov-hover-tip" role="tooltip">
+                <strong>{day.fullDate}</strong>
+                <span className={day.hasSpend ? "" : "tip-in"}>
+                  {day.hasSpend
+                    ? `${formatCurrency(day.spent)} spent (${day.count})`
+                    : "No spending day"}
+                </span>
+              </div>
               <span className={`ov-day-circle ${day.hasSpend ? "" : "calm"}`} />
               <small>{day.label}</small>
-            </div>
+              <span className={`ov-day-amt ${day.hasSpend ? "" : "is-calm"}`}>
+                {day.hasSpend ? formatCurrency(day.spent).replace(/\.00$/, "") : "₹0"}
+              </span>
+            </Link>
           ))}
         </div>
       </section>
