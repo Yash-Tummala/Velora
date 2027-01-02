@@ -1,5 +1,8 @@
 # Velora Changelog
 
+## v2.8.1 (2027-01-02) — PATCH
+- Fix Razorpay billing on velorafinance.xyz by routing API calls to Vercel backend with CORS
+
 ## v2.8.0 (2027-01-02) — MINOR
 - Added Semantic Versioning script (`scripts/bump-version.mjs`) and `CHANGELOG.md` tracking; reconciled version number across full Git history.
 

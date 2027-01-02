@@ -1,5 +1,33 @@
 import crypto from "crypto";
 
+const ALLOWED_ORIGINS = new Set([
+  "https://velorafinance.xyz",
+  "https://www.velorafinance.xyz",
+  "https://velora-phi-amber.vercel.app",
+  "http://localhost:5173",
+  "http://127.0.0.1:5173"
+]);
+
+/**
+ * Sets CORS headers for Velora's Cloudflare frontend calling Vercel billing APIs.
+ * Returns true if the request was an OPTIONS preflight that has already been answered.
+ */
+export function applyCors(req, res) {
+  const origin = req.headers.origin || "";
+  if (ALLOWED_ORIGINS.has(origin) || origin.endsWith(".vercel.app")) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+  }
+  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+
+  if (req.method === "OPTIONS") {
+    res.status(204).end();
+    return true;
+  }
+  return false;
+}
+
 export function getRequiredEnv(name) {
   const value = String(process.env[name] || "").trim();
   return value || null;

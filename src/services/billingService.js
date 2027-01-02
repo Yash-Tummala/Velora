@@ -1,9 +1,27 @@
 import { supabase } from "./supabaseClient";
 
 const RAZORPAY_CHECKOUT_SRC = "https://checkout.razorpay.com/v1/checkout.js";
+const DEFAULT_REMOTE_BILLING_API = "https://velora-phi-amber.vercel.app";
 
 export const PRO_PRICE_INR = 99;
 export const PRO_PLAN_NAME = "Velora Pro";
+
+function resolveBillingApiUrl(path) {
+  const configured = String(import.meta.env.VITE_BILLING_API_BASE || "").trim().replace(/\/+$/, "");
+  if (configured) return `${configured}${path}`;
+
+  if (typeof window !== "undefined") {
+    const host = window.location.hostname || "";
+    const isLocalOrVercel =
+      host === "localhost" ||
+      host === "127.0.0.1" ||
+      host.endsWith(".vercel.app");
+    if (!isLocalOrVercel) {
+      return `${DEFAULT_REMOTE_BILLING_API}${path}`;
+    }
+  }
+  return path;
+}
 
 /**
  * Pure helper: parses comma-separated owner/admin emails from VITE_OWNER_EMAILS.
@@ -88,18 +106,30 @@ async function postBillingApi(path, body = {}) {
     return { ok: false, error: "Please sign in first." };
   }
 
-  const res = await fetch(path, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${token}`
-    },
-    body: JSON.stringify(body)
-  });
+  let res;
+  try {
+    res = await fetch(resolveBillingApiUrl(path), {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`
+      },
+      body: JSON.stringify(body)
+    });
+  } catch {
+    return { ok: false, error: "Could not reach billing server. Please check your connection and try again." };
+  }
 
-  const payload = await res.json().catch(() => ({}));
+  const contentType = res.headers.get("content-type") || "";
+  const payload = contentType.includes("application/json")
+    ? await res.json().catch(() => ({}))
+    : {};
+
   if (!res.ok) {
-    return { ok: false, error: payload?.error || `Request failed (${res.status}).` };
+    return { ok: false, error: payload?.error || `Billing request failed (${res.status}).` };
+  }
+  if (!contentType.includes("application/json")) {
+    return { ok: false, error: "Billing endpoint returned an unexpected response." };
   }
 
   return { ok: true, data: payload };
