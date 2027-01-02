@@ -431,21 +431,48 @@ export default function TransactionModal({
           </div>
         )}
 
-        <div className="form-row-2">
-          <label>
-            Amount (₹)
-            <input
-              autoFocus
-              type="number"
-              min="0.01"
-              step="0.01"
-              value={form.amount}
-              onChange={(e) => setForm({ ...form, amount: e.target.value })}
-              placeholder="0.00"
-            />
+        <div className="form-row-2 tx-amount-date-row">
+          <label className="tx-hero-amount-field">
+            <span>Amount (₹)</span>
+            <div className="tx-hero-amount-wrap">
+              <span className="tx-hero-currency" aria-hidden="true">₹</span>
+              <input
+                autoFocus
+                type="number"
+                inputMode="decimal"
+                min="0.01"
+                step="0.01"
+                value={form.amount}
+                onChange={(e) => setForm({ ...form, amount: e.target.value })}
+                placeholder="0.00"
+              />
+            </div>
           </label>
-          <label>
-            Date
+          <label className="tx-date-field">
+            <span className="label-with-action">
+              Date
+              <span className="tx-quick-date-chips">
+                <button
+                  type="button"
+                  className={form.date === getTodayISO() ? "tx-mini-chip active" : "tx-mini-chip"}
+                  onClick={() => setForm({ ...form, date: getTodayISO() })}
+                >
+                  Today
+                </button>
+                <button
+                  type="button"
+                  className="tx-mini-chip"
+                  onClick={() => {
+                    const y = new Date();
+                    y.setDate(y.getDate() - 1);
+                    const iso = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, "0")}-${String(y.getDate()).padStart(2, "0")}`;
+                    setForm({ ...form, date: iso });
+                  }}
+                >
+                  Yesterday
+                </button>
+              </span>
+            </span>
             <input
               type="date"
               value={form.date}
@@ -804,12 +831,12 @@ export default function TransactionModal({
 
         {error && <div className="form-error">{error}</div>}
 
-        <div className="modal-actions">
+        <div className="modal-actions tx-sticky-actions">
           <button type="button" className="secondary-button" onClick={onClose} disabled={saving}>
             Cancel
           </button>
           <button
-            className="primary-button"
+            className="primary-button tx-save-cta"
             disabled={
               saving ||
               (form.type === TRANSACTION_TYPES.TRANSFER && selectableAccounts.length < 2) ||

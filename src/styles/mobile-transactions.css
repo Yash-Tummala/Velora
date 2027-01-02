@@ -1,0 +1,229 @@
+/* ===== Mobile-First Transactions & Bottom-Sheet UX (ui-design-mastery) =====
+ * Benchmarked against Revolut, Monzo, Cashew & Ivy Wallet:
+ * - Hero centered tabular-nums amount input (inputMode="decimal")
+ * - Quick Today / Yesterday date chips
+ * - Synchronized two-color segmented control (dark slate + #34d399 mint)
+ * - Bottom-sheet modal on mobile (rounded top, grab handle, 92dvh max height)
+ * - Sticky thumb-zone Save action bar (safe-area aware, min-height 52px)
+ * - Global 44px minimum touch targets on mobile header/action buttons
+ */
+
+/* Harmonized Segmented Control (replaces off-theme brown/indigo active tabs) */
+.segmented-control {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 4px;
+  gap: 4px;
+}
+
+.segmented-control button {
+  border-radius: 10px; /* concentric: 14px outer - 4px inset */
+  color: var(--muted);
+  font-weight: 600;
+  min-height: 40px;
+  transition: background-color 150ms ease, color 150ms ease, transform 130ms ease;
+}
+
+.segmented-control button.active,
+.segmented-control button.active.expense,
+.segmented-control button.active.income,
+.segmented-control button.active.transfer {
+  background: var(--accent-soft) !important;
+  color: var(--accent) !important;
+  box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.34) !important;
+}
+
+.segmented-control button:active {
+  transform: scale(0.97);
+}
+
+/* Clean Info Banner matching two-color system */
+.form-hint.info {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  border-radius: 12px;
+}
+
+/* Hero Amount Input */
+.tx-hero-amount-field > span {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.tx-hero-amount-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: var(--bg-input);
+  border: 1.5px solid var(--border);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.tx-hero-amount-wrap:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.tx-hero-currency {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.tx-hero-amount-wrap input {
+  border: 0 !important;
+  background: transparent !important;
+  outline: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  width: 100%;
+  font-size: 1.85rem !important;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+/* Quick Date Chips */
+.tx-quick-date-chips {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.tx-mini-chip {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  min-height: 26px;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.tx-mini-chip.active,
+.tx-mini-chip:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: rgba(52, 211, 153, 0.35);
+}
+
+/* Stable width Save CTA */
+.tx-save-cta {
+  min-width: 140px;
+}
+
+/* ===== Mobile Bottom-Sheet Experience & 44px Touch Targets ===== */
+@media (max-width: 760px) {
+  /* Upgrade previously 40px header action buttons to strict 44px touch targets */
+  .page-heading > .primary-button,
+  .heading-actions button {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    min-height: 44px !important;
+  }
+
+  /* Native-feeling Bottom Sheet Modal */
+  .modal-backdrop {
+    align-items: flex-end !important;
+    padding: 0 !important;
+  }
+
+  .modal-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 92dvh !important;
+    border-radius: 24px 24px 0 0 !important;
+    padding: 12px 18px 0 !important;
+    margin: 0 !important;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    animation: tx-sheet-up 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .modal-card::before {
+    content: "";
+    display: block;
+    width: 42px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.38);
+    margin: 0 auto 12px;
+  }
+
+  .segmented-control button {
+    min-height: 44px;
+  }
+
+  .tx-hero-amount-wrap {
+    padding: 14px 16px;
+    justify-content: center;
+  }
+
+  .tx-hero-currency {
+    font-size: 1.9rem;
+  }
+
+  .tx-hero-amount-wrap input {
+    font-size: 2.2rem !important;
+    text-align: center;
+    max-width: 220px;
+  }
+
+  .tx-mini-chip {
+    min-height: 32px;
+    padding: 4px 12px;
+  }
+
+  /* Sticky Thumb-Zone Save Bar inside bottom sheet */
+  .tx-sticky-actions {
+    position: sticky;
+    bottom: 0;
+    margin: 12px -18px 0 !important;
+    padding: 12px 18px max(16px, env(safe-area-inset-bottom)) !important;
+    background: var(--modal-bg);
+    border-top: 1px solid var(--border);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    display: grid !important;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 10px;
+    z-index: 10;
+  }
+
+  .tx-sticky-actions button {
+    min-height: 50px !important;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .tx-row {
+    min-height: 60px;
+  }
+}
+
+@keyframes tx-sheet-up {
+  from {
+    transform: translateY(28px);
+    opacity: 0.7;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-card {
+    animation: none !important;
+  }
+}
