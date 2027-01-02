@@ -227,3 +227,33 @@
     animation: none !important;
   }
 }
+
+/* Subtle Pro-only smart defaults hint inside Add Transaction */
+.pro-memory-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  border: 1px solid rgba(52, 211, 153, 0.24);
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.pro-memory-hint svg {
+  color: var(--accent);
+  flex-shrink: 0;
+}
+
+.pro-memory-hint strong,
+.pro-memory-hint a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.pro-memory-hint a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

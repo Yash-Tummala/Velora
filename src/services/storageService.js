@@ -1,6 +1,7 @@
 const SETTINGS_KEY = "velora-local-settings";
 const LAST_OWNER_KEY = "velora-last-owner-id";
 const SYNC_CURSOR_PREFIX = "velora-last-sync-";
+const RECENT_TX_DEFAULTS_KEY = "velora-recent-tx-defaults";
 
 const defaults = {
   theme: "dark",
@@ -69,5 +70,36 @@ export function setLastSyncCursor(userId, isoTimestamp) {
     }
   } catch {
     // Ignore storage errors
+  }
+}
+
+export function getRecentTxDefaults() {
+  try {
+    const raw = localStorage.getItem(RECENT_TX_DEFAULTS_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return null;
+    return {
+      accountId: parsed.accountId || "",
+      paymentMethod: parsed.paymentMethod || "",
+      paymentDetail: parsed.paymentDetail || ""
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function saveRecentTxDefaults({ accountId = "", paymentMethod = "", paymentDetail = "" } = {}) {
+  try {
+    const prev = getRecentTxDefaults() || {};
+    const next = {
+      accountId: accountId || prev.accountId || "",
+      paymentMethod: paymentMethod || "",
+      paymentDetail: paymentMethod ? (paymentDetail || "") : ""
+    };
+    localStorage.setItem(RECENT_TX_DEFAULTS_KEY, JSON.stringify(next));
+    return next;
+  } catch {
+    return null;
   }
 }

@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
-import { AlertCircle, Plus, Info } from "lucide-react";
+import { AlertCircle, Crown, Plus, Info } from "lucide-react";
 import Modal from "../ui/Modal";
+import { useSubscription } from "../../context/SubscriptionContext";
+import { getRecentTxDefaults, saveRecentTxDefaults } from "../../services/storageService";
 import { CATEGORY_COLORS } from "../../constants/categories";
 import {
   getCategoryTypeForTransaction,
@@ -32,6 +34,7 @@ export default function TransactionModal({
   onQuickAddCategory,
   onClose
 }) {
+  const { isPro } = useSubscription();
   const isEditing = Boolean(transaction);
   const seed = transaction || initialDraft;
 
@@ -73,12 +76,22 @@ export default function TransactionModal({
       };
     }
 
+    const recentDefaults = !seed && isPro ? getRecentTxDefaults() : null;
+    const recentAccountValid =
+      recentDefaults?.accountId &&
+      (defaultType === TRANSACTION_TYPES.CREDIT_PURCHASE
+        ? cardAccounts.some((a) => a.id === recentDefaults.accountId)
+        : assetAccounts.some((a) => a.id === recentDefaults.accountId) ||
+          selectableAccounts.some((a) => a.id === recentDefaults.accountId));
+
     const preferredFrom =
       defaultType === TRANSACTION_TYPES.CREDIT_PURCHASE
-        ? cardAccounts[0]?.id || selectableAccounts[0]?.id || ""
+        ? (recentAccountValid ? recentDefaults.accountId : cardAccounts[0]?.id || selectableAccounts[0]?.id || "")
         : defaultAccountId && selectableAccounts.some((a) => a.id === defaultAccountId)
           ? defaultAccountId
-          : assetAccounts[0]?.id || selectableAccounts[0]?.id || "";
+          : recentAccountValid
+            ? recentDefaults.accountId
+            : assetAccounts[0]?.id || selectableAccounts[0]?.id || "";
 
     const preferredTo =
       defaultType === TRANSACTION_TYPES.CREDIT_REPAYMENT
@@ -95,8 +108,8 @@ export default function TransactionModal({
       subcategory: "",
       title: "",
       notes: "",
-      paymentMethod: "",
-      paymentDetail: "",
+      paymentMethod: recentDefaults?.paymentMethod || "",
+      paymentDetail: recentDefaults?.paymentMethod ? (recentDefaults?.paymentDetail || "") : "",
       tagsInput: "",
       personName: "",
       linkedTransactionId: "",
@@ -346,6 +359,13 @@ export default function TransactionModal({
         linkedTransactionId: form.type === TRANSACTION_TYPES.REFUND ? (form.linkedTransactionId || null) : null,
         isSettlement: form.type === TRANSACTION_TYPES.REIMBURSEMENT ? form.isSettlement : false
       });
+      if (isPro && !isEditing) {
+        saveRecentTxDefaults({
+          accountId: form.accountId,
+          paymentMethod: form.paymentMethod,
+          paymentDetail: form.paymentDetail
+        });
+      }
       onClose();
     } catch (e) {
       setError(e.message || "Could not save this transaction.");
@@ -828,6 +848,16 @@ export default function TransactionModal({
             placeholder="Any extra context or reference number…"
           />
         </label>
+
+        {!isPro && !isEditing && (
+          <div className="pro-memory-hint">
+            <Crown size={13} />
+            <span>
+              <strong>Pro:</strong> Auto-remember your last bank account, payment method &amp; UPI app.{" "}
+              <a href="/billing">Upgrade</a>
+            </span>
+          </div>
+        )}
 
         {error && <div className="form-error">{error}</div>}
 
