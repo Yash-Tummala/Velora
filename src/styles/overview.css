@@ -1,0 +1,591 @@
+/* ===== Velora Focused Overview (6 UI/UX Rules) =====
+ * Rule 1: One job — "How much money is really mine, and where did it go?"
+ * Rule 2: Single 24px spacing rhythm everywhere.
+ * Rule 3: Two colors — neutral dark slate + ONE bright accent (#34d399).
+ * Rule 4: Dark mode with soft ambient radial gradients.
+ * Rule 5: Numbers turned into charts (semi-circle arc, rings, dot matrix, bars).
+ * Rule 6: Primary CTA anchored at bottom in the natural thumb zone.
+ */
+
+.ov-shell {
+  --ov-bg-card: rgba(17, 21, 30, 0.74);
+  --ov-bg-inner: rgba(255, 255, 255, 0.035);
+  --ov-border: rgba(255, 255, 255, 0.08);
+  --ov-text: #f8fafc;
+  --ov-muted: #94a3b8;
+  --ov-accent: #34d399;
+  --ov-accent-soft: rgba(52, 211, 153, 0.14);
+  --ov-track: rgba(148, 163, 184, 0.16);
+  --ov-space: 24px;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ov-space);
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  padding-bottom: 104px; /* room for bottom thumb-zone button */
+}
+
+/* Soft dark ambient backdrop scoped to Overview */
+.ov-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(640px 420px at 50% -10%, rgba(52, 211, 153, 0.12), transparent 68%),
+    radial-gradient(520px 420px at 85% 95%, rgba(148, 163, 184, 0.09), transparent 70%),
+    linear-gradient(180deg, #090c12 0%, #0d1119 100%);
+}
+
+[data-theme="light"] .ov-shell {
+  --ov-bg-card: rgba(255, 255, 255, 0.88);
+  --ov-bg-inner: rgba(15, 23, 42, 0.04);
+  --ov-border: rgba(15, 23, 42, 0.08);
+  --ov-text: #0f172a;
+  --ov-muted: #475569;
+  --ov-accent: #059669;
+  --ov-accent-soft: rgba(5, 150, 105, 0.12);
+  --ov-track: rgba(15, 23, 42, 0.1);
+}
+
+[data-theme="light"] .ov-shell::before {
+  background:
+    radial-gradient(640px 420px at 50% -10%, rgba(5, 150, 105, 0.09), transparent 68%),
+    linear-gradient(180deg, #f6f8fa 0%, #eef2f6 100%);
+}
+
+.ov-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 4px 2px 0;
+}
+
+.ov-eyebrow {
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ov-muted);
+  font-weight: 600;
+}
+
+.ov-header h1 {
+  margin: 0;
+  font-size: clamp(1.55rem, 3vw, 2.15rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--ov-text);
+  text-wrap: balance;
+}
+
+.ov-header p {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--ov-muted);
+}
+
+.ov-card {
+  background: var(--ov-bg-card);
+  border: 1px solid var(--ov-border);
+  border-radius: 24px;
+  padding: var(--ov-space);
+  backdrop-filter: blur(20px) saturate(1.2);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ov-space);
+}
+
+/* Hero Card with Semi-Circular Arc */
+.ov-hero {
+  align-items: center;
+  text-align: center;
+}
+
+.ov-hero-label {
+  font-size: 0.88rem;
+  color: var(--ov-muted);
+  font-weight: 500;
+}
+
+.ov-arc-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 310px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ov-arc-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.ov-arc-track {
+  fill: none;
+  stroke: var(--ov-track);
+  stroke-width: 14;
+  stroke-linecap: round;
+}
+
+.ov-arc-fill {
+  fill: none;
+  stroke: var(--ov-accent);
+  stroke-width: 14;
+  stroke-linecap: round;
+  transition: stroke-dasharray 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ov-arc-center {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.ov-hero-amount {
+  font-size: clamp(1.65rem, 5vw, 2.3rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--ov-text);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
+.ov-hero-pct {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ov-accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.ov-hero-sub {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--ov-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ov-hero-meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  padding-top: 16px;
+  border-top: 1px solid var(--ov-border);
+}
+
+.ov-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border-radius: 12px; /* concentric: 24px card - 12px inset */
+  background: var(--ov-bg-inner);
+}
+
+.ov-meta-item span {
+  font-size: 0.76rem;
+  color: var(--ov-muted);
+}
+
+.ov-meta-item strong {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ov-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ov-meta-item.is-accent strong {
+  color: var(--ov-accent);
+}
+
+/* Ring Indicators Row */
+.ov-rings-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ov-space);
+}
+
+.ov-ring-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: var(--ov-space);
+  border-radius: 24px;
+  background: var(--ov-bg-card);
+  border: 1px solid var(--ov-border);
+  text-decoration: none;
+  color: inherit;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms ease;
+}
+
+.ov-ring-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(52, 211, 153, 0.35);
+}
+
+.ov-ring-box {
+  position: relative;
+  width: 78px;
+  height: 78px;
+  display: grid;
+  place-items: center;
+}
+
+.ov-ring-box svg {
+  width: 78px;
+  height: 78px;
+  transform: rotate(-90deg);
+}
+
+.ov-ring-track {
+  fill: none;
+  stroke: var(--ov-track);
+  stroke-width: 7;
+}
+
+.ov-ring-fill {
+  fill: none;
+  stroke: var(--ov-accent);
+  stroke-width: 7;
+  stroke-linecap: round;
+  transition: stroke-dasharray 450ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ov-ring-val {
+  position: absolute;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--ov-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.ov-ring-card strong {
+  font-size: 0.92rem;
+  color: var(--ov-text);
+}
+
+.ov-ring-card small {
+  font-size: 0.78rem;
+  color: var(--ov-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Charts Row: 6-Month Bar Chart + 7-Day Dot Matrix */
+.ov-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ov-section-head h2 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ov-text);
+  text-wrap: balance;
+}
+
+.ov-section-link {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ov-accent);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ov-bars {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: end;
+  gap: 12px;
+  height: 150px;
+  padding-top: 12px;
+}
+
+.ov-bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  height: 100%;
+  justify-content: flex-end;
+}
+
+.ov-bar-pair {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 108px;
+  width: 100%;
+  justify-content: center;
+}
+
+.ov-bar {
+  width: 12px;
+  min-height: 4px;
+  border-radius: 6px;
+  transition: height 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ov-bar.in {
+  background: var(--ov-accent);
+}
+
+.ov-bar.out {
+  background: rgba(148, 163, 184, 0.38);
+}
+
+.ov-bar-col span {
+  font-size: 0.74rem;
+  color: var(--ov-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ov-bar-legend {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 0.78rem;
+  color: var(--ov-muted);
+}
+
+.ov-bar-legend i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+
+.ov-bar-legend i.in {
+  background: var(--ov-accent);
+}
+
+.ov-bar-legend i.out {
+  background: rgba(148, 163, 184, 0.42);
+}
+
+/* 7-Day Dot Matrix */
+.ov-dots-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ov-day-dot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 6px;
+  border-radius: 12px;
+  background: var(--ov-bg-inner);
+}
+
+.ov-day-circle {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--ov-track);
+  transition: transform 200ms ease, background-color 200ms ease;
+}
+
+.ov-day-circle.calm {
+  background: var(--ov-accent);
+  box-shadow: 0 0 0 4px var(--ov-accent-soft);
+}
+
+.ov-day-dot small {
+  font-size: 0.72rem;
+  color: var(--ov-muted);
+}
+
+/* Recent Activity List */
+.ov-tx-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ov-tx-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--ov-bg-inner);
+}
+
+.ov-tx-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--ov-track);
+  color: var(--ov-muted);
+}
+
+.ov-tx-icon.is-in {
+  background: var(--ov-accent-soft);
+  color: var(--ov-accent);
+}
+
+.ov-tx-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ov-tx-info strong {
+  font-size: 0.9rem;
+  color: var(--ov-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ov-tx-info span {
+  font-size: 0.76rem;
+  color: var(--ov-muted);
+}
+
+.ov-tx-amt {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--ov-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ov-tx-amt.is-in {
+  color: var(--ov-accent);
+}
+
+.ov-empty {
+  text-align: center;
+  padding: 18px 8px;
+  color: var(--ov-muted);
+  font-size: 0.9rem;
+}
+
+/* Rule 6: Primary Action Anchored in Thumb Zone */
+.ov-thumb-bar {
+  position: fixed;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 40;
+  width: min(calc(100% - 32px), 360px);
+}
+
+.ov-thumb-btn {
+  width: 100%;
+  min-height: 54px;
+  padding: 0 24px;
+  border: none;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #062118;
+  background: var(--ov-accent);
+  box-shadow: 0 14px 36px rgba(52, 211, 153, 0.32), 0 4px 12px rgba(0, 0, 0, 0.38);
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), filter 140ms ease;
+}
+
+.ov-thumb-btn:hover {
+  filter: brightness(1.06);
+}
+
+.ov-thumb-btn:active {
+  transform: scale(0.97);
+}
+
+.ov-thumb-btn:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.ov-quick-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.ov-quick-links a {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--ov-border);
+  background: var(--ov-bg-card);
+  color: var(--ov-muted);
+  font-size: 0.82rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color 140ms ease, border-color 140ms ease;
+}
+
+.ov-quick-links a:hover {
+  color: var(--ov-text);
+  border-color: var(--ov-accent);
+}
+
+@media (max-width: 680px) {
+  .ov-hero-meta,
+  .ov-rings-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .ov-card,
+  .ov-ring-card {
+    padding: 20px;
+  }
+
+  .ov-dots-row {
+    gap: 6px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ov-arc-fill,
+  .ov-ring-fill,
+  .ov-bar,
+  .ov-ring-card,
+  .ov-thumb-btn {
+    transition: none !important;
+  }
+}
